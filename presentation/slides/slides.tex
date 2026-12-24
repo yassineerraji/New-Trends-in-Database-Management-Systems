@@ -1,0 +1,750 @@
+% Our slides for Leis et al. 2015, "How Good Are Query Optimizers, Really?".
+% Compile with XeLaTeX (Overleaf: Menu > Compiler > XeLaTeX) or with: tectonic slides.tex
+% Content and order: presentation/storyline.md. Numbers of the worked example: notes/worked_example.md.
+% Every content slide draws in a "canvas" of 14.4 cm x 6.1 cm, origin at the bottom left (ourstyle.sty).
+\documentclass[aspectratio=169, 11pt]{beamer}
+\usepackage{ourstyle}
+\input{trees}
+
+% Shades of the slowdown chart (Finding 2): grey = no slower, orange = slower.
+\definecolor{slow1}{HTML}{E6E6E6}
+\definecolor{slow2}{HTML}{BFBFBF}
+\definecolor{slow3}{HTML}{FAC7AB}
+\definecolor{slow4}{HTML}{F79A66}
+\definecolor{slow5}{HTML}{F47230}
+\definecolor{slow6}{HTML}{A6461A}
+% Short names of the four tables, as in the SQL of the worked example.
+\newcommand{\Rd}{\mathrm{d}}
+\newcommand{\Rm}{\mathrm{m}}
+\newcommand{\Rmk}{\mathrm{mk}}
+\newcommand{\Rk}{\mathrm{k}}
+\newcommand{\sql}[1]{\texttt{#1}}
+\newcommand{\q}{\textquotesingle}
+\newcommand{\todo}[1]{{\color{muted}\itshape [#1]}}
+
+\begin{document}
+
+% ================================================================ title
+\speaker{William Peltier}
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+\begin{scope}[shift={(current page.south west)}, x=1cm, y=1cm]
+  \node[plain, anchor=base west, font=\scriptsize, text=muted] at (0.8,7.9)
+    {New Trends in Database Management Systems \textperiodcentered{} Paper presentation};
+  \node[plain, anchor=north west, font=\huge\bfseries, align=left] at (0.8,6.95)
+    {How Good Are Query\\[2pt]Optimizers, Really?};
+  \node[plain, anchor=north west, font=\small, align=left] at (0.8,4.9)
+    {Viktor Leis, Andrey Gubichev, Atanas Mirchev,\\Peter Boncz, Alfons Kemper, Thomas Neumann};
+  \node[plain, anchor=north west, font=\small, text=muted] at (0.8,3.85)
+    {PVLDB 9(3): 204--215, 2015 \textperiodcentered{} 2025 VLDB Test of Time Award};
+  \node[plain, anchor=base west, font=\small\bfseries] at (0.8,1.45)
+    {Jacopo Fuga \textperiodcentered{} William Peltier \textperiodcentered{} Simon Amar \textperiodcentered{} Yassine Erraji};
+  \node[plain, anchor=base west, font=\scriptsize, text=muted] at (0.8,0.95)
+    {BSc AIDAMS, CentraleSupélec × ESSEC \textperiodcentered{} January 2027};
+  % Motif: a join tree whose second intermediate result explodes (thick orange edge).
+  \begin{scope}[shift={(10.6,1.9)}, scale=2.4]
+    \foreach \p in {(0,0), (0.7,0), (1.05,0.6), (1.4,1.2)}
+      \draw[context, line width=0.8pt, fill=white, rounded corners=1.5pt] \p ++(-0.17,-0.12) rectangle ++(0.34,0.24);
+    \draw[context, line width=0.8pt] (0,0.12) -- (0.35,0.6) (0.7,0.12) -- (0.35,0.6)
+                                     (1.05,0.72) -- (0.7,1.2) (1.4,1.32) -- (1.05,1.8);
+    \draw[context, line width=1.4pt] (0.35,0.6) -- (0.7,1.2);
+    \draw[estimate, line width=4.5pt] (0.7,1.2) -- (1.05,1.8);
+    \foreach \p in {(0.35,0.6), (0.7,1.2), (1.05,1.8)}
+      \filldraw[fill=white, draw=context, line width=1.2pt] \p circle (0.12);
+  \end{scope}
+\end{scope}
+\end{tikzpicture}
+\end{frame}
+
+% ================================================================ 1. Problem and context
+\speaker{William Peltier}
+\sectionslide{1}{1}{1. Problem and context}{Problem and context}{why the question matters}
+  {Why can two plans for the same SQL query differ so much in speed?}
+  {Today}
+  {The mechanism on our own example, the paper's evidence, our own DuckDB test, then ten years of impact.}
+
+% ---------------------------------------------------------------- the hook
+\begin{frame}[t]{The same question can cost very different amounts of work}
+\source{Our worked example \textperiodcentered{} Zhao et al.\ 2025, Table 1}
+\begin{canvas}
+  \node[plain, anchor=west, font=\small\itshape] at (0,5.8)
+    {How many French movies by directors born in Paris are tagged ‘murder’?};
+  \begin{scope}[shift={(0.55,1.45)}] \chosentree{muted}{20 rows}{1,000 rows}{2 rows}{20}{1000} \end{scope}
+  \begin{scope}[shift={(8.4,1.45)}]  \besttree{muted}{100 rows}{5 rows}{2 rows}{100}{5} \end{scope}
+  \node[font=\small] at (3.35,0.72) {\textbf{1,022 rows} of work};
+  \node[font=\small] at (11.0,0.72) {\textbf{107 rows} of work};
+  \node[font=\scriptsize, align=center, text=muted] at (7.2,3.3)
+    {same answer\\[2pt]{\color{ink}\normalsize\bfseries 2 movies}};
+  \node[font=\scriptsize, text=muted] at (7.2,0.12)
+    {At real scale, on one JOB query: 371× between DuckDB's slowest and fastest join order.};
+\end{canvas}
+\end{frame}
+
+% ---------------------------------------------------------------- the architecture
+\begin{frame}[t]{The optimizer bets on size estimates}
+\source{Leis et al.\ 2015, Sec.\ 1 and Fig.\ 1}
+\begin{canvas}
+  \node[box, minimum width=1.4cm, minimum height=1.0cm, font=\small] (sql) at (0.7,3.95) {\textbf{SQL}\\query};
+  \draw[context, rounded corners=4pt] (1.95,2.3) rectangle (11.4,5.5);
+  \node[plain, anchor=north west, font=\scriptsize\bfseries, text=muted] at (2.2,5.28) {Query optimizer};
+  \node[box, minimum width=2.5cm, minimum height=0.95cm, font=\small\bfseries] (en) at (3.75,3.95) {Enumerate};
+  \node[box, minimum width=2.5cm, minimum height=0.95cm, font=\small\bfseries,
+        draw=estimate, line width=1.3pt] (es) at (6.7,3.95) {Estimate};
+  \node[box, minimum width=2.5cm, minimum height=0.95cm, font=\small\bfseries] (co) at (9.65,3.95) {Cost};
+  \foreach \n/\tx in {en/list the possible join orders,
+                     es/guess how many rows each join produces,
+                     co/turn sizes into costs and keep the cheapest}
+    \node[plain, anchor=north, font=\scriptsize, text=muted, text width=2.5cm, align=center]
+      at ([yshift=-0.2cm]\n.south) {\tx};
+  \draw[arrow] (sql) -- (en);
+  \draw[arrow] (en) -- (es);
+  \draw[arrow] (es) -- (co);
+  \draw[arrow] (co) -- (12.0,3.95);
+  \begin{scope}[shift={(12.35,3.05)}] \minitree{muted} \end{scope}
+  \node[plain, font=\scriptsize, text=muted] at (13.05,2.55) {the plan};
+  \node[font=\small\itshape, text width=12.6cm, align=center] at (7.2,1.2)
+    {“Theoretically, as long as the cardinality estimations and the cost model are accurate,
+      this architecture obtains the optimal query plan.”};
+  \node[font=\scriptsize, text=muted] at (7.2,0.35) {Leis et al.\ 2015, p.\ 204};
+\end{canvas}
+\end{frame}
+
+% ---------------------------------------------------------------- the assumptions
+\begin{frame}[t]{Estimates rest on three simple assumptions}
+\source{Leis et al.\ 2015, Sec.\ 2.3 \textperiodcentered{} our worked example}
+\begin{canvas}
+  \foreach \x/\tx in {0/Assumption, 3.6/Rule used to estimate sizes, 9.6/On our data}
+    \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (\x,5.75) {\tx};
+  \draw[context, line width=0.4pt] (0,5.55) -- (14.4,5.55);
+  % Uniformity
+  \node[plain, anchor=base west, font=\small\bfseries] at (0,4.65) {Uniformity};
+  \node[plain, anchor=base west, font=\scriptsize, text=muted] at (0,4.25) {values are spread evenly};
+  \node[plain, anchor=west, font=\small] at (3.6,4.5) {$|\sigma_{A=a}(R)| \;\approx\; \dfrac{|R|}{\mathrm{dom}(A)}$};
+  \node[plain, anchor=base west, font=\small] at (9.6,4.65) {$1{,}000 \,/\, 20 = 50$ French movies};
+  \node[plain, anchor=base west, font=\scriptsize, text=muted] at (9.6,4.25) {1,000 movies, 20 countries};
+  % Independence
+  \node[plain, anchor=base west, font=\small\bfseries] at (0,3.05) {Independence};
+  \node[plain, anchor=base west, font=\scriptsize, text=muted] at (0,2.65) {filters are unrelated};
+  \node[plain, anchor=west, font=\small] at (3.6,2.9) {$\mathrm{sel}(p_1 \wedge p_2) \;\approx\; \mathrm{sel}(p_1) \cdot \mathrm{sel}(p_2)$};
+  \node[plain, anchor=base west, font=\small] at (9.6,3.05) {$2\% \times 5\% = 0.1\%$, so 1 movie};
+  \node[plain, anchor=base west, font=\scriptsize, text=muted] at (9.6,2.65) {2\% by Paris-born directors, 5\% French};
+  % Inclusion
+  \node[plain, anchor=base west, font=\small\bfseries] at (0,1.45) {Inclusion};
+  \node[plain, anchor=base west, font=\scriptsize, text=muted] at (0,1.05) {every key finds a partner};
+  \node[plain, anchor=west, font=\small] at (3.6,1.3)
+    {$|R \bowtie_{x=y} S| \;\approx\; \dfrac{|R| \cdot |S|}{\max\{\mathrm{dom}(x),\, \mathrm{dom}(y)\}}$};
+  \node[plain, anchor=base west, font=\small] at (9.6,1.45) {$2 \cdot 50 \,/\, 100 = 1$ movie};
+  \node[plain, anchor=base west, font=\scriptsize, text=muted] at (9.6,1.05) {2 Paris-born directors, 50 French movies};
+  \node[plain, anchor=base west, font=\scriptsize, text=muted] at (0,0.15)
+    {$\mathrm{dom}(x)$: number of distinct values of $x$. \qquad $\mathrm{sel}(p)$: share of rows that satisfy $p$.};
+\end{canvas}
+\end{frame}
+
+% ---------------------------------------------------------------- why the paper
+\begin{frame}[t]{In 2015, no one had tested optimizers end to end on real data}
+\source{Lohman 2014, quoted in Leis et al.\ 2025 \textperiodcentered{} Leis et al.\ 2015, p.\ 204}
+\begin{canvas}
+  \node[plain, anchor=north west, font=\fontsize{54}{54}\selectfont\bfseries, text=context] at (-0.05,6.2) {“};
+  \node[plain, anchor=north west, font=\small, text width=5.6cm, align=left] (lohman) at (0.8,5.75)
+    {In my experience, the cost model may introduce errors of at most 30\% for a given cardinality,
+     but the cardinality model can quite easily introduce errors of many orders of magnitude!};
+  \node[plain, anchor=north west, font=\scriptsize, text=muted] at ([yshift=-0.25cm]lohman.south west) {Guy Lohman, IBM, 2014};
+  \node[plain, anchor=south west, font=\scriptsize, text width=5.6cm, align=left] at (0.8,0.2)
+    {The paper: “To the best of our knowledge, this paper presents the first end-to-end study of the
+     join ordering problem using a real-world data set and realistic queries.”};
+  \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (7.2,5.75) {The paper's three questions};
+  \foreach \y/\name/\col/\tx in {4.75/Estimate/estimate/{How good are cardinality estimators and when do bad estimates lead to slow queries?},
+      3.05/Cost/context/{How important is an accurate cost model for the overall query optimization process?},
+      1.4/Enumerate/context/{How large does the enumerated plan space need to be?}} {
+    \node[box, minimum width=1.8cm, minimum height=0.6cm, font=\scriptsize\bfseries, draw=\col, line width=1.1pt] at (8.1,\y) {\name};
+    \node[plain, anchor=west, font=\small, text width=5.2cm, align=left] at (9.2,\y) {\tx};
+  }
+\end{canvas}
+\end{frame}
+
+% ================================================================ 2. Key idea
+\speaker{Jacopo Fuga}
+\sectionslide{2}{2}{2. Key idea}{Key idea}{on our own worked example}
+  {What happens when the independence assumption is wrong?}
+  {End of 1 \textperiodcentered{} Problem and context}
+  {The optimizer bets on size estimates, and the estimates rest on uniformity, independence and inclusion, one table at a time.}
+
+% ---------------------------------------------------------------- our data
+\begin{frame}[t]{Our data hides a correlation that per-table statistics cannot see}
+\source{Our worked example, a variant of Leis et al.\ 2015, Sec.\ 4.4}
+\begin{canvas}
+  % The query
+  \fill[tint, rounded corners=3pt] (0,1.95) rectangle (5.9,5.95);
+  \node[plain, anchor=north west, font=\scriptsize\ttfamily, align=left] at (0.3,5.65) {%
+    SELECT count(*)\\
+    FROM director d, movie m,\\
+    \hspace*{3em}movie\_keyword mk, keyword k\\
+    WHERE d.id = m.director\_id\\
+    \hspace*{1.2em}AND m.id = mk.movie\_id\\
+    \hspace*{1.2em}AND mk.keyword\_id = k.id\\
+    \hspace*{1.2em}AND d.birth\_city = \q Paris\q\\
+    \hspace*{1.2em}AND m.country = \q France\q\\
+    \hspace*{1.2em}AND k.keyword = \q murder\q;\\
+    {\color{muted}-{}- answer: 2}};
+  \node[plain, anchor=north west, font=\scriptsize, text=muted, text width=5.9cm, align=left] at (0,1.55)
+    {Simplified on purpose: values are perfectly uniform and the correlation is total,
+     so it is the only source of error.};
+  % The four tables, joined in a chain
+  \foreach \n/\y/\tx/\s in {d/5.45/director/100 rows · 2 born in Paris,
+                           m/4.05/movie/{1,000 rows · 50 French},
+                           mk/2.65/movie\_keyword/{50,000 rows},
+                           k/1.25/keyword/500 rows · 1 is ‘murder’}
+    \node[box, minimum width=3.5cm, minimum height=0.8cm] (\n) at (8.35,\y) {\textbf{\tx}\\{\color{muted}\s}};
+  \foreach \ans/\bb/\ci in {d/m/director\_id, m/mk/movie\_id, mk/k/keyword\_id} {
+    \draw[context, line width=0.8pt] (\ans) -- (\bb);
+    \node[plain, anchor=west, font=\tiny\ttfamily, text=muted] at ($(\ans.south)!0.5!(\bb.north) + (0.12,0)$) {\ci};
+  }
+  % The hidden correlation
+  \draw[estimate, line width=1.2pt, dash pattern=on 3pt off 2pt] (d.east) to[out=0, in=0, looseness=1.6] (m.east);
+  \node[plain, anchor=west, font=\scriptsize, text width=3.4cm, align=left] at (11.0,4.75)
+    {\textbf{Hidden correlation}\\all 20 movies of the 2 Paris-born directors are French};
+  \node[plain, anchor=west, font=\small, text width=3.4cm, align=left] at (11.0,2.0)
+    {Per-table statistics are exact. The trap lies between tables.};
+\end{canvas}
+\end{frame}
+
+% ---------------------------------------------------------------- the key join
+\begin{frame}[t]{Where the two filters meet, the estimate is 20× too low}
+\source{Our worked example \textperiodcentered{} q-error: Moerkotte et al.\ 2009}
+\def\ci{0.13} % size of one cell = one movie
+\begin{canvas}
+  % Left: if independent, the 20 movies of Paris-born directors form one column.
+  \begin{scope}[shift={(0.2,2.45)}]
+    \fill[black!6] (0,0) rectangle (50*\ci,20*\ci);
+    \fill[black!22] (0,19*\ci) rectangle (50*\ci,20*\ci);   % top row: the 50 French movies
+    \fill[black!22] (0,0) rectangle (\ci,20*\ci);          % column: movies of Paris-born directors
+    \fill[estimate] (0,19*\ci) rectangle (\ci,20*\ci);       % both: 1 movie
+    \draw[white, line width=0.5pt, step=\ci] (0,0) grid (50*\ci,20*\ci);
+    \fill[estimate] (0,3.0) rectangle (0.22,3.22);
+    \node[plain, anchor=west, font=\small] at (0.42,3.11) {\textbf{If independent:} 1 movie};
+  \end{scope}
+  % Right: in our data, all 20 movies of Paris-born directors are French.
+  \begin{scope}[shift={(7.7,2.45)}]
+    \fill[black!6] (0,0) rectangle (50*\ci,20*\ci);
+    \fill[black!22] (0,19*\ci) rectangle (50*\ci,20*\ci);
+    \fill[truth] (0,19*\ci) rectangle (20*\ci,20*\ci);       % 20 movies
+    \draw[white, line width=0.5pt, step=\ci] (0,0) grid (50*\ci,20*\ci);
+    \fill[truth] (0,3.0) rectangle (0.22,3.22);
+    \node[plain, anchor=west, font=\small] at (0.42,3.11) {\textbf{In our data:} 20 movies};
+  \end{scope}
+  \node[font=\scriptsize, text=muted] at (7.2,2.05) {Each cell is one movie: 20 countries of 50 movies. Top row: the 50 French movies.};
+  \node[font=\Huge\bfseries] at (7.2,1.1) {×20};
+  \node[font=\scriptsize] at (7.2,0.2)
+    {q-error \; $q = \max\!\left(\dfrac{\hat c}{c}, \dfrac{c}{\hat c}\right) = \max\!\left(\dfrac{1}{20}, \dfrac{20}{1}\right) = 20$
+     \qquad {\color{muted}$\hat c$: estimated rows, \ $c$: true rows, \ $q = 1$ is perfect}};
+\end{canvas}
+\end{frame}
+
+% ---------------------------------------------------------------- the error spreads
+% x position of a row count v on the log axis: 5.3 + 1.45 (log10 v + 1), from 0.1 to 10,000.
+\newcommand{\lx}[1]{{5.3 + 1.45*(log10(#1) + 1)}}
+\begin{frame}[t]{Every result built on that join inherits the error}
+\source{Our worked example}
+\begin{canvas}
+  % legend
+  \draw[estimate, line width=1.3pt, fill=white] (10.4,5.85) circle (0.1);
+  \node[plain, anchor=west, font=\scriptsize] at (10.6,5.85) {estimated rows};
+  \fill[truth] (12.8,5.85) circle (0.075);
+  \node[plain, anchor=west, font=\scriptsize] at (13.0,5.85) {true rows};
+  % grid and axis
+  \foreach \val/\tx in {0.1/0.1, 1/1, 10/10, 100/100, 1000/{1,000}, 10000/{10,000}} {
+    \draw[black!8] (\lx{\val},1.25) -- (\lx{\val},5.45);
+    \node[font=\tiny, text=muted] at (\lx{\val},0.98) {\tx};
+  }
+  \draw[context] (\lx{0.1},1.25) -- (\lx{10000},1.25);
+  \node[font=\scriptsize, text=muted] at (8.93,0.55) {rows (log scale)};
+  % groups
+  \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (0,5.3) {With $\Rd \bowtie \Rm$};
+  \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (0,3.15) {Without it};
+  % rows: y / label / estimated / true / labels of the two values
+  \foreach \y/\lab/\e/\tx/\et/\tl in {4.8/{\Rd\bowtie\Rm}/1/20/1/20,
+      4.3/{\Rd\bowtie\Rm\bowtie\Rmk}/50/1000/50/{1,000},
+      3.8/{\Rd\bowtie\Rm\bowtie\Rmk\bowtie\Rk}/0.1/2/0.1/2} {
+    \node[plain, anchor=east, font=\scriptsize] at (4.85,\y) {$\lab$};
+    \draw[context, line width=1pt] (\lx{\e},\y) -- (\lx{\tx},\y);
+    \draw[estimate, line width=1.3pt, fill=white] (\lx{\e},\y) circle (0.1);
+    \fill[truth] (\lx{\tx},\y) circle (0.075);
+    \node[font=\tiny] at (\lx{\e},\y+0.24) {\et};
+    \node[font=\tiny] at (\lx{\tx},\y+0.24) {\tl};
+    \node[plain, anchor=west, font=\small\bfseries] at (13.1,\y) {×20};
+  }
+  \foreach \y/\lab/\val/\vt in {2.65/{\Rm\bowtie\Rmk}/2500/{2,500},
+      2.15/{\Rmk\bowtie\Rk}/100/100,
+      1.65/{\Rm\bowtie\Rmk\bowtie\Rk}/5/5} {
+    \node[plain, anchor=east, font=\scriptsize] at (4.85,\y) {$\lab$};
+    \draw[estimate, line width=1.3pt, fill=white] (\lx{\val},\y) circle (0.1);
+    \fill[truth] (\lx{\val},\y) circle (0.075);
+    \node[font=\tiny] at (\lx{\val},\y+0.24) {\vt};
+    \node[plain, anchor=west, font=\small, text=muted] at (13.1,\y) {exact};
+  }
+\end{canvas}
+\end{frame}
+
+% ---------------------------------------------------------------- the choice
+\begin{frame}[t]{With these estimates, the optimizer picks a plan that looks cheap}
+\source{Our worked example \textperiodcentered{} $C_{\mathrm{mm}}$: Leis et al.\ 2015, Sec.\ 5.4}
+\begin{canvas}
+  \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (0,5.75) {The chosen join tree, with its estimated sizes};
+  \begin{scope}[shift={(0.55,1.35)}] \chosentree{estimate}{est. 1}{est. 50}{est. 0.1}{1}{50} \end{scope}
+  \node[plain, anchor=base west, font=\small] at (0,0.3)
+    {Expected work: \textbf{51.1 rows}. \quad Actual work: \textbf{1,022 rows}.};
+  % the cost model
+  \node[plain, anchor=north west, font=\small] at (7.0,6.0)
+    {$C_{\mathrm{out}}(T) \;=\; \displaystyle\sum_{j \,\in\, \mathrm{joins}(T)} |j|$};
+  \node[plain, anchor=north west, font=\scriptsize, text=muted, text width=7.4cm, align=left] at (7.0,4.8)
+    {The cost of a join tree $T$: the rows produced by its joins, in the spirit of the paper's $C_{\mathrm{mm}}$.};
+  \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (7.0,3.55) {All 5 join trees};
+  \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (11.0,3.55) {Estimated cost};
+  \foreach \y/\tree/\val/\vt/\col in {3.1/{((\Rd\bowtie\Rm)\bowtie\Rmk)\bowtie\Rk}/51.1/51.1/estimate,
+      2.6/{(\Rd\bowtie\Rm)\bowtie(\Rmk\bowtie\Rk)}/101.1/101.1/context,
+      2.1/{\Rd\bowtie(\Rm\bowtie(\Rmk\bowtie\Rk))}/105.1/105.1/context,
+      1.6/{\Rd\bowtie((\Rm\bowtie\Rmk)\bowtie\Rk)}/2505.1/{2,505.1}/context,
+      1.1/{(\Rd\bowtie(\Rm\bowtie\Rmk))\bowtie\Rk}/2550.1/{2,550.1}/context} {
+    \node[plain, anchor=west, font=\scriptsize] at (7.0,\y) {$\tree$};
+    \fill[\col] (11.0,\y-0.12) rectangle ({11.0 + 2.1*\val/2550.1},\y+0.12);
+    \node[plain, anchor=west, font=\scriptsize] at ({11.1 + 2.1*\val/2550.1},\y) {\vt};
+  }
+  \node[plain, anchor=west, font=\scriptsize\bfseries] at (12.0,3.1) {← chosen};
+\end{canvas}
+\end{frame}
+
+% ---------------------------------------------------------------- the better plan
+\begin{frame}[t]{With true sizes: same answer, almost 10× less work}
+\source{Our worked example \textperiodcentered{} the method of Leis et al.\ 2015, Sec.\ 4.1}
+\begin{canvas}
+  \fill[estimate] (0.1,5.8) circle (0.1);
+  \node[plain, anchor=west, font=\small] at (0.35,5.8) {chosen with estimated sizes};
+  \fill[truth] (7.95,5.8) circle (0.1);
+  \node[plain, anchor=west, font=\small] at (8.2,5.8) {chosen with true sizes};
+  \begin{scope}[shift={(0.55,1.5)}]
+    \chosentree{estimate}{\truest{20}{1}}{\truest{1,000}{50}}{\truest{2}{0.1}}{20}{1000}
+  \end{scope}
+  \begin{scope}[shift={(8.4,1.5)}]
+    \besttree{truth}{\truest{100}{100}}{\truest{5}{5}}{\truest{2}{0.1}}{100}{5}
+  \end{scope}
+  % Rows of work, on one scale: 5 cm = 1,022 rows.
+  \fill[estimate] (0.55,0.58) rectangle ++(5.0,0.26);
+  \node[plain, anchor=west, font=\small\bfseries] at (5.7,0.71) {1,022 rows};
+  \fill[truth] (8.4,0.58) rectangle ++({5.0*107/1022},0.26);
+  \node[plain, anchor=west, font=\small\bfseries] at ({8.4 + 5.0*107/1022 + 0.15},0.71) {107 rows};
+  \node[font=\scriptsize, text=muted] at (7.2,0.1)
+    {The paper's method in miniature: choose with estimates, choose with true sizes, compare.};
+\end{canvas}
+\end{frame}
+
+% ================================================================ 3. Evaluation
+\speaker{Simon Amar}
+\sectionslide{3}{3}{3. Evaluation}{Evaluation}{how the paper tested its claims, and whether it convinces}
+  {Does this happen in real systems, on real data?}
+  {End of 2 \textperiodcentered{} Key idea}
+  {On our example, one correlation made an estimate 20× too low, and the optimizer did almost 10× more work.}
+
+% ---------------------------------------------------------------- the benchmark
+\begin{frame}[t]{To see the problem, you need real, correlated data}
+\source{Leis et al.\ 2015, Sec.\ 2.1--2.2 \textperiodcentered{} figure: Leis et al.\ 2015, Fig.\ 4 (original)}
+\begin{canvas}
+  \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (0,5.75) {The Join Order Benchmark (JOB)};
+  \node[plain, anchor=base west, font=\LARGE\bfseries] at (0,4.7) {113};
+  \node[plain, anchor=base west, font=\small] at (1.85,4.7) {queries};
+  \node[plain, anchor=base west, font=\LARGE\bfseries] at (0,3.75) {21};
+  \node[plain, anchor=base west, font=\small] at (1.85,3.75) {tables of real IMDb data};
+  \node[plain, anchor=base west, font=\LARGE\bfseries] at (0,2.8) {3--16};
+  \node[plain, anchor=base west, font=\small] at (1.85,2.8) {joins per query, 8 on average};
+  \node[plain, anchor=north west, font=\scriptsize, text width=5.4cm, align=left] at (0,1.9)
+    {\textbf{Why not TPC-H?} Its data generator makes the same assumptions as the optimizer:
+     uniformity, independence, inclusion.};
+  \node[plain, anchor=north west] at (6.6,6.05) {\includegraphics[height=4.75cm]{fig4.png}};
+  \node[plain, anchor=north west, font=\scriptsize, text=muted, text width=7.4cm, align=left] at (6.6,1.15)
+    {PostgreSQL's estimates for 4 JOB and 3 TPC-H queries, by number of joins.
+     TPC-H stays at 1. On JOB, estimates fall far below the truth as joins add up.};
+\end{canvas}
+\end{frame}
+
+% ---------------------------------------------------------------- the method
+\begin{frame}[t]{Change one component, keep the rest fixed}
+\source{Leis et al.\ 2015, Sec.\ 2.4--2.5 and 4.1}
+\begin{canvas}
+  \node[plain, font=\LARGE\bfseries] at (0.8,3.75) {113};
+  \node[plain, font=\scriptsize, text=muted] at (0.8,3.2) {JOB queries};
+  \node[box, minimum width=3.1cm, minimum height=1.05cm, draw=estimate, line width=1.3pt] (est) at (3.85,4.85)
+    {\textbf{Estimated sizes}\\from 5 systems: PostgreSQL,\\HyPer, DBMS A, B, C};
+  \node[box, minimum width=3.1cm, minimum height=1.05cm, draw=truth, line width=1.3pt] (tru) at (3.85,2.45)
+    {\textbf{True sizes}\\counted with\\\sql{SELECT COUNT(*)}};
+  \node[box, minimum width=2.9cm, minimum height=3.45cm, font=\small] (pg) at (7.95,3.65)
+    {\textbf{PostgreSQL 9.4}\\optimizer and engine\\[6pt]{\scriptsize\color{muted}sizes injected}\\{\scriptsize\color{muted}one core, data in RAM}};
+  \draw[arrow] (1.55,3.95) |- (est.west);
+  \draw[arrow] (1.55,3.35) |- (tru.west);
+  \draw[arrow] (est.east) -- (est.east -| pg.west);
+  \draw[arrow] (tru.east) -- (tru.east -| pg.west);
+  \draw[arrow] (pg.east |- est.east) -- (10.35,4.85);
+  \draw[arrow] (pg.east |- tru.east) -- (10.35,2.45);
+  \node[plain, anchor=west, font=\small] at (10.45,4.85) {$t_{\mathrm{est}}$};
+  \node[plain, anchor=west, font=\small] at (10.45,2.45) {$t_{\mathrm{true}}$};
+  \node[plain, anchor=north west, font=\tiny, text=muted] at (10.45,4.6) {runtime};
+  \node[plain, anchor=north west, font=\tiny, text=muted] at (10.45,2.2) {runtime};
+  \node[plain, anchor=west, font=\small] at (11.75,3.65) {slowdown $=\; \dfrac{t_{\mathrm{est}}}{t_{\mathrm{true}}}$};
+  \node[plain, anchor=base west, font=\small] at (0,0.3)
+    {The same design isolates the cost model (Sec.\ 5) and the plan space (Sec.\ 6).};
+\end{canvas}
+\end{frame}
+
+% ---------------------------------------------------------------- finding 1
+\begin{frame}[t]{Finding 1: estimates break down as joins add up}
+\source{Leis et al.\ 2015, Table 1, p.\ 207 and p.\ 208}
+\begin{canvas}
+  \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (0,5.75)
+    {Share of join estimates that are off by 10× or more ($q \ge 10$)};
+  \fill[estimate] (0,5.15) rectangle (0.22,5.37);
+  \node[plain, anchor=west, font=\scriptsize] at (0.32,5.26) {PostgreSQL};
+  \fill[slow3] (2.2,5.15) rectangle (2.42,5.37);
+  \node[plain, anchor=west, font=\scriptsize] at (2.52,5.26) {DBMS A, the best of the five systems};
+  % axis: 0 to 60 %, 0.06 cm per %
+  \foreach \p in {20, 40, 60} {
+    \draw[black!8] (0.6,{1.25 + 0.06*\p}) -- (7.6,{1.25 + 0.06*\p});
+    \node[plain, anchor=east, font=\tiny, text=muted] at (0.5,{1.25 + 0.06*\p}) {\p\,\%};
+  }
+  \draw[context] (0.6,1.25) -- (7.6,1.25);
+  \foreach \x/\n/\pg/\ans in {1.95/1 join/16/15, 4.15/2 joins/32/25, 6.35/3 joins/52/36} {
+    \fill[estimate] ({\x-0.78},1.25) rectangle ({\x-0.04},{1.25 + 0.06*\pg});
+    \fill[slow3]    ({\x+0.04},1.25) rectangle ({\x+0.78},{1.25 + 0.06*\ans});
+    \node[font=\scriptsize] at ({\x-0.41},{1.25 + 0.06*\pg + 0.2}) {\pg\,\%};
+    \node[font=\scriptsize] at ({\x+0.41},{1.25 + 0.06*\ans + 0.2}) {\ans\,\%};
+    \node[font=\scriptsize] at (\x,0.95) {\n};
+  }
+  % three facts
+  \foreach \y/\bignum/\tx in {4.95/{≈ 1}/{Base tables: median q-error between 1.00 and 1.06, for all five systems},
+      3.15/{≥ 1,000×}/{Joins: errors of a factor of 1,000 or more are routine, for every system},
+      1.35/{too low}/{Most join errors are underestimates, so plans look cheaper than they are}} {
+    \node[plain, anchor=base west, font=\LARGE\bfseries] at (8.6,\y) {\bignum};
+    \node[plain, anchor=north west, font=\scriptsize, text width=5.7cm, align=left] at (8.6,{\y-0.2}) {\tx};
+  }
+\end{canvas}
+\end{frame}
+
+% ---------------------------------------------------------------- finding 2
+\begin{frame}[t]{Finding 2: bad estimates usually cause the slow plans}
+\source{Leis et al.\ 2015, table on p.\ 209, Fig.\ 6c and Fig.\ 7b}
+\begin{canvas}
+  \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (0,5.75)
+    {Slowdown $t_{\mathrm{est}}/t_{\mathrm{true}}$ of the 113 queries, with each system's estimates (\% of queries)};
+  % legend
+  \foreach \ci/\tx [count=\i] in {slow1/{< 0.9}, slow2/{0.9--1.1}, slow3/{1.1--2}, slow4/{2--10}, slow5/{10--100}, slow6/{> 100}} {
+    \fill[\ci] ({1.85 + (\i-1)*1.13},5.12) rectangle ++(0.22,0.22);
+    \node[plain, anchor=west, font=\tiny] at ({2.13 + (\i-1)*1.13},5.23) {\tx};
+  }
+  % one bar per system; segments scaled so that each bar sums to 100 %
+  \foreach \name/\tot/\vals [count=\row] in {PostgreSQL/100.4/{1.8,38,25,25,5.3,5.3},
+      DBMS A/99.7/{2.7,54,21,14,0.9,7.1}, DBMS B/101.0/{0.9,35,18,15,7.1,25},
+      DBMS C/100.2/{1.8,38,35,13,7.1,5.3}, HyPer/99.9/{2.7,37,27,19,8.0,6.2}} {
+    \pgfmathsetmacro{\y}{4.45 - (\row-1)*0.66}
+    \node[plain, anchor=east, font=\scriptsize] at (1.7,\y) {\name};
+    \foreach \val [count=\ci, remember=\xe as \xs (initially 1.85)] in \vals {
+      \pgfmathsetmacro{\xe}{\xs + 6.75*\val/\tot}
+      \fill[slow\ci] (\xs,\y-0.24) rectangle (\xe,\y+0.24);
+      \draw[white, line width=1pt] (\xe,\y-0.24) -- (\xe,\y+0.24);
+      \pgfmathparse{\val >= 5 ? 1 : 0}
+      \ifnum\pgfmathresult=1
+        \pgfmathparse{\ci >= 5 ? 1 : 0}
+        \ifnum\pgfmathresult=1 \def\tc{white}\else\def\tc{ink}\fi
+        \node[font=\tiny, text=\tc] at ({(\xs+\xe)/2},\y) {\val};
+      \fi
+    }
+  }
+  \node[plain, anchor=base west, font=\scriptsize, text=muted] at (0,0.95)
+    {Same engine for all plans: we compare estimates, not products.};
+  % three facts
+  \foreach \y/\bignum/\tx in {5.15/{78\% vs 53\%}/{less than 2× slower: best (DBMS A) vs worst (DBMS B) estimates},
+      3.35/{< 4\%}/{more than 2× slower once nested-loop joins are off and hash tables resize},
+      1.55/{40\%}/{at least 2× slower when foreign keys are indexed too}} {
+    \node[plain, anchor=base west, font=\LARGE\bfseries] at (9.3,\y) {\bignum};
+    \node[plain, anchor=north west, font=\scriptsize, text width=5.1cm, align=left] at (9.3,{\y-0.2}) {\tx};
+  }
+\end{canvas}
+\end{frame}
+
+% ---------------------------------------------------------------- finding 3
+% x position of a slowdown v on the log axis of the plan-space chart: 9.6 + 1.1 log10 v.
+\newcommand{\px}[1]{{9.6 + 1.1*log10(#1)}}
+\begin{frame}[t]{Finding 3: cost model and enumeration matter, but less}
+\source{Leis et al.\ 2015, p.\ 212 \textperiodcentered{} Leis et al.\ 2018, Table 3 (corrected values)}
+\begin{canvas}
+  % Cost model
+  \node[plain, anchor=base west, font=\small\bfseries] at (0,5.7) {Cost model};
+  \node[plain, anchor=north west, font=\scriptsize, text=muted, text width=6.2cm, align=left] at (0,5.45)
+    {Runtime gain over PostgreSQL's default cost model, with true sizes (geometric mean)};
+  \foreach \y/\tx/\val in {4.05/Tuned for main memory/41, 2.95/{Trivial model, $C_{\mathrm{mm}}$}/34} {
+    \node[plain, anchor=base west, font=\scriptsize] at (0,\y+0.3) {\tx};
+    \fill[muted] (0,\y-0.27) rectangle ({0.1*\val},\y+0.05);
+    \node[plain, anchor=west, font=\scriptsize\bfseries] at ({0.1*\val + 0.12},\y-0.11) {\val\,\% faster};
+  }
+  \node[plain, anchor=north west, font=\scriptsize\itshape, text width=6.2cm, align=left] at (0,2.05)
+    {“This improvement is not insignificant, but on the other hand, it is dwarfed by improvement in
+     query runtime observed when we replace estimated cardinalities with the real ones.”};
+  % Plan space
+  \node[plain, anchor=base west, font=\small\bfseries] at (7.6,5.7) {Plan space};
+  \node[plain, anchor=north west, font=\scriptsize, text=muted, text width=6.8cm, align=left] at (7.6,5.45)
+    {Best plan of one tree shape ÷ best plan of any shape (true sizes, PK and FK indexes, model costs)};
+  \fill[ink] (11.95,4.45) circle (0.07);
+  \node[plain, anchor=west, font=\tiny] at (12.07,4.45) {median};
+  \draw[ink, line width=1pt, fill=white] (13.05,4.45) circle (0.08);
+  \node[plain, anchor=west, font=\tiny] at (13.17,4.45) {worst query};
+  \foreach \val/\tx in {1/1, 10/10, 100/100, 1000/{1,000}, 10000/{10,000}} {
+    \draw[black!8] (\px{\val},1.55) -- (\px{\val},4.05);
+    \node[font=\tiny, text=muted] at (\px{\val},1.3) {\tx};
+  }
+  \draw[context] (\px{1},1.55) -- (\px{10000},1.55);
+  \foreach \y/\shape/\med/\mx/\medt/\mxt in {3.65/zig-zag/1.00/1.88/1.00/1.88,
+      2.75/left-deep/1.94/1252/1.94/{1,252}, 1.95/right-deep/6.46/6108/6.46/{6,108}} {
+    \node[plain, anchor=east, font=\scriptsize] at (9.45,\y) {\shape};
+    \draw[context, line width=1.2pt] (\px{\med},\y) -- (\px{\mx},\y);
+    \fill[ink] (\px{\med},\y) circle (0.07);
+    \draw[ink, line width=1pt, fill=white] (\px{\mx},\y) circle (0.08);
+    \node[font=\tiny] at (\px{\mx},\y+0.24) {\mxt};
+  }
+  \node[plain, anchor=north west, font=\scriptsize, text width=6.8cm, align=left] at (7.6,0.95)
+    {Zig-zag trees stay within 1.88× of the best plan. Left-deep or right-deep trees alone can be far off.};
+\end{canvas}
+\end{frame}
+
+% ---------------------------------------------------------------- assessment
+\begin{frame}[t]{The core claim is convincing, the exact numbers are setting-specific}
+\source{Our assessment, based on Leis et al.\ 2015 and 2018}
+\begin{canvas}
+  \foreach \x/\sign/\head/\items in {0/+/Convincing because/{Real{,} correlated data (IMDb),
+        Clean isolation: one component changes{,} the rest stays fixed,
+        Estimates from five different systems,
+        Full distributions{,} not just averages},
+      7.4/−/Limited because/{One engine: PostgreSQL 9.4{,} one core{,} data in RAM,
+        One data set{,} 113 hand-written queries,
+        Plan space judged on model costs{,} not runtimes,
+        Corrected in 2018. No timeout or repetitions reported}} {
+    \node[circle, draw=ink, line width=0.8pt, minimum size=0.5cm, inner sep=0pt, font=\small\bfseries] at (\x+0.25,5.6) {\sign};
+    \node[plain, anchor=west, font=\small\bfseries] at (\x+0.7,5.6) {\head};
+    \itemlist{\x}{5.0}{6.3cm}{\items}
+  }
+  \fill[tint, rounded corners=3pt] (0,0.15) rectangle (14.4,1.05);
+  \node[plain, anchor=west, font=\small, text width=13.8cm, align=left] at (0.3,0.6)
+    {\textbf{Verdict:} well supported. The exact effect sizes are specific to this setting.};
+\end{canvas}
+\end{frame}
+
+% ================================================================ Bonus experiment
+\speaker{Yassine Erraji}
+\sectionslide{4}{+}{Bonus experiment}{Bonus experiment}{our own small test, in DuckDB}
+  {Does a modern engine still fall into the trap?}
+  {End of 3 \textperiodcentered{} Evaluation}
+  {In PostgreSQL, bad estimates usually caused the slow plans. The cost model and the plan space mattered less.}
+
+% ---------------------------------------------------------------- setup
+\begin{frame}[t]{We test the trap in a 2026 engine}
+\source{DuckDB documentation, Join Operations \textperiodcentered{} our setup}
+\begin{canvas}
+  \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (0,5.75) {What we compare};
+  \begin{scope}[shift={(0.5,2.9)}] \minitree{estimate} \end{scope}
+  \begin{scope}[shift={(3.6,2.9)}] \minitree{muted} \end{scope}
+  \node[plain, anchor=north, font=\scriptsize, text width=2.6cm, align=center] at (1.2,2.55) {DuckDB's own join order};
+  \node[plain, anchor=north, font=\scriptsize, text width=2.6cm, align=center] at (4.3,2.55) {each forced join order};
+  \node[plain, anchor=north west, font=\scriptsize, text=muted, text width=6.0cm, align=left] at (0,1.5)
+    {Same query, same data, same engine: only the join order changes. Our example's tables, scaled up,
+     and one real JOB query.};
+  % lab card
+  \fill[tint, rounded corners=3pt] (6.9,0.15) rectangle (14.4,5.95);
+  \foreach \y/\key/\val in {5.7/Engine/{DuckDB, version \todo{after the run}},
+      4.9/Data/{our example, scaled up, and one JOB query \todo{to choose}},
+      4.1/Compare/{DuckDB's own join order vs.\ forced join orders},
+      3.3/Force/{\tiny\ttfamily SET disabled\_optimizers =\\\hspace*{1.2em}\q join\_order,build\_side\_probe\_side\q},
+      2.5/Check/{\sql{EXPLAIN ANALYZE}: estimated vs.\ actual rows},
+      1.7/Measure/{runtime over \todo{n} repetitions},
+      0.9/Report/{machine and threads \todo{after the run}}} {
+    \node[plain, anchor=north west, font=\scriptsize\bfseries, text=muted] at (7.2,\y) {\key};
+    \node[plain, anchor=north west, font=\scriptsize, text width=5.5cm, align=left] at (8.65,\y) {\val};
+  }
+\end{canvas}
+\end{frame}
+
+% ---------------------------------------------------------------- results (after the run)
+\begin{frame}[t]{Results on our example \todo{message written after the run}}
+\source{Our experiment}
+\begin{canvas}
+  \draw[context, dashed, rounded corners=4pt] (0,0.3) rectangle (14.4,5.9);
+  \node[font=\small\bfseries, text=muted] at (7.2,3.6) {Placeholder, filled after the experiment};
+  \node[font=\scriptsize, text=muted, text width=10cm, align=center] at (7.2,2.8)
+    {Planned visual: the runtime of every forced join order as a dot, DuckDB's own plan highlighted.
+     Estimated vs.\ actual rows for each join.};
+\end{canvas}
+\end{frame}
+
+\begin{frame}[t]{Results on one real JOB query \todo{message written after the run}}
+\source{Our experiment}
+\begin{canvas}
+  \draw[context, dashed, rounded corners=4pt] (0,0.3) rectangle (14.4,5.9);
+  \node[font=\small\bfseries, text=muted] at (7.2,3.6) {Placeholder, filled after the experiment};
+  \node[font=\scriptsize, text=muted, text width=10cm, align=center] at (7.2,2.8)
+    {Planned visual: the same comparison on one JOB query, shown the same way.};
+\end{canvas}
+\end{frame}
+
+% ================================================================ 4. Impact
+\sectionslide{5}{4}{4. Impact}{Impact}{ten years after}
+  {Why did the paper become influential, and what happened afterwards?}
+  {End of the bonus experiment}
+  {\todo{takeaway written after the run}}
+
+% ---------------------------------------------------------------- why it mattered
+\begin{frame}[t]{It turned a vague worry into a measurable target}
+\source{Leis et al.\ 2025, Sec.\ 1--2 \textperiodcentered{} VLDB Endowment, Test of Time Award page}
+\begin{canvas}
+  \foreach \x/\n/\head/\tx in {0/1/It challenged a belief/{The field looked stagnant: one “might have (incorrectly) inferred” that query optimization was solved.},
+      4.95/2/It confirmed what industry saw/{Lohman, IBM, 2014: cardinality errors of “many orders of magnitude”, cost-model errors of “at most 30\%”.},
+      9.9/3/It gave everyone a target/{JOB: real data, and easy to adopt (only inner joins on integer keys, a manageable size).}} {
+    \node[circle, draw=ink, line width=0.8pt, minimum size=0.5cm, inner sep=0pt, font=\small\bfseries] at (\x+0.25,5.6) {\n};
+    \node[plain, anchor=north west, font=\small\bfseries, text width=4.3cm, align=left] (head) at (\x,5.05) {\head};
+    \node[plain, anchor=north west, font=\scriptsize, text width=4.3cm, align=left] at ([yshift=-0.2cm]head.south west) {\tx};
+  }
+  % recognition
+  \fill[tint, rounded corners=3pt] (0,0.15) rectangle (14.4,2.35);
+  \node[plain, anchor=base west, font=\scriptsize, text=muted] at (0.3,1.95) {\textbf{Citations per year} \ (Google Scholar, as reported by the authors)};
+    \foreach \y/\yr/\val in {1.3/2017/35, 0.65/2024/176} {
+    \node[plain, anchor=base west, font=\scriptsize] at (0.3,\y-0.08) {\yr};
+    \fill[muted] (1.05,\y-0.15) rectangle ({1.05 + 0.025*\val},\y+0.15);
+    \node[plain, anchor=west, font=\small\bfseries] at ({1.15 + 0.025*\val},\y) {\val};
+  }
+  \node[plain, anchor=base west, font=\small\bfseries] at (9.1,1.9) {2025 VLDB Test of Time Award};
+  \node[plain, anchor=north west, font=\scriptsize, text width=5.1cm, align=left] at (9.1,1.6)
+    {given to the VLDB paper of ten years earlier “that has had the most influence since its publication”};
+\end{canvas}
+\end{frame}
+
+% ---------------------------------------------------------------- what followed
+% x position of a year on the timeline: 2015 at 1.0, 2025 at 13.5.
+\newcommand{\yx}[1]{{1.0 + (#1 - 2015)*1.25}}
+\begin{frame}[t]{Ten years of answers: better estimates, or execution that needs them less}
+\source{Leis et al.\ 2025, Sec.\ 3--5 \textperiodcentered{} Zhao et al.\ 2025, Table 1 \textperiodcentered{} DuckDB repository, benchmark/imdb}
+\begin{canvas}
+  % axis
+  \draw[context, line width=0.8pt] (\yx{2015},3.05) -- (\yx{2025},3.05);
+  \foreach \yr in {2015,...,2025} {
+    \draw[context] (\yx{\yr},3.0) -- (\yx{\yr},3.1);
+    \node[font=\tiny, text=muted] at (\yx{\yr},2.82) {\yr};
+  }
+  \fill[ink] (\yx{2015},3.05) circle (0.1);
+  \node[plain, anchor=base west, font=\scriptsize\bfseries] at (0.85,2.45) {the paper and JOB};
+  % lane 1, above the axis: later events higher, labels to the left of their dot
+  \node[plain, anchor=base west, font=\scriptsize\bfseries] at (0,5.6) {Better estimates,};
+  \node[plain, anchor=base west, font=\scriptsize\bfseries] at (0,5.25) {and tests of them};
+  \foreach \yr/\y/\tx in {2025/5.45/{SQLStorm benchmark: on new queries, optimizers overestimate},
+      2021/4.9/{Critical tests of learned estimators, CEB benchmark},
+      2021/4.35/{Bao: a learned optimizer},
+      2019/3.8/{MSCN: learned cardinality estimation}} {
+    \pgfmathsetmacro{\xx}{1.0 + (\yr - 2015)*1.25}
+    \draw[context] (\xx,\y) -- (\xx,3.05);
+    \fill[estimate] (\xx,\y) circle (0.09);
+    \node[plain, anchor=east, font=\scriptsize] at ({\xx - 0.2},\y) {\textbf{\yr} \ \tx};
+  }
+  % lane 2, below the axis: later events lower
+  \node[plain, anchor=base west, font=\scriptsize\bfseries] at (0,1.55) {Execution that};
+  \node[plain, anchor=base west, font=\scriptsize\bfseries] at (0,1.2) {needs estimates less};
+  \foreach \yr/\y/\tx in {2024/2.35/{POLAR: adaptive join ordering at run time},
+      2024/1.85/{Predicate Transfer: filter tables before joining},
+      2025/1.35/{Robust Predicate Transfer: DuckDB's worst case on JOB, 371× → 1.6×}} {
+    \pgfmathsetmacro{\xx}{1.0 + (\yr - 2015)*1.25}
+    \draw[context] (\xx,\y) -- (\xx,3.05);
+    \fill[ink] (\xx,\y) circle (0.09);
+    \node[plain, anchor=east, font=\scriptsize] at ({\xx - 0.2},\y) {\textbf{\yr} \ \tx};
+  }
+  % systems and products
+  \node[plain, anchor=north west, font=\scriptsize, text width=14.4cm, align=left] at (0,0.75)
+    {\textbf{Systems and products:} JOB is part of DuckDB's benchmark suite. Learned optimizers are rarely adopted
+     (Microsoft reports limited gains in production). We found no product change we can attribute to the paper.};
+\end{canvas}
+\end{frame}
+
+% ================================================================ 5. Critique and outlook
+\sectionslide{6}{5}{5. Critique and outlook}{Critique and outlook}{what the paper leaves open}
+  {What are its limits, and what is still unsolved?}
+  {End of 4 \textperiodcentered{} Impact}
+  {Ten years of answers: better estimates, and execution that needs them less.}
+
+\begin{frame}[t]{The problem is now measured, not solved}
+\source{Leis et al.\ 2025, Sec.\ 2 and 5 \textperiodcentered{} Leis et al.\ 2018 \textperiodcentered{} our own proposals}
+\begin{canvas}
+  \foreach \x/\sign/\head/\items in {0/−/{Limits, in hindsight}/{JOB is “reasonable”{,} not “realistic” (the authors{,} 2025),
+        Runtimes from one engine{,} one core{,} in memory,
+        On SQLStorm{,} optimizers overestimate instead},
+      4.95/?/Still open/{Correlations across joined tables,
+        Learned methods that overfit and regress,
+        Cyclic queries,
+        Data lakes with little metadata},
+      9.9/→/What we would do next/{Judge estimators by their worst plans,
+        Repeat the JOB method on a modern engine,
+        Combine robust execution with better estimates}} {
+    \node[circle, draw=ink, line width=0.8pt, minimum size=0.5cm, inner sep=0pt, font=\small\bfseries] at (\x+0.25,5.6) {\sign};
+    \node[plain, anchor=west, font=\small\bfseries] at (\x+0.7,5.6) {\head};
+    \itemlist{\x}{4.95}{4.1cm}{\items}
+  }
+  \node[plain, anchor=base west, font=\scriptsize, text=muted] at (9.9,0.45) {Our test in DuckDB is a first, tiny step.};
+\end{canvas}
+\end{frame}
+
+% ================================================================ Conclusion
+\speaker{William Peltier}
+\sectionslide{7}{\tikz\fill[context] (0,0) rectangle (1.05,1.05);}{Conclusion}{Conclusion}{back to our two questions}
+  {Why can two plans for the same SQL query differ so much in speed? And why did this paper matter?}
+  {End of 5 \textperiodcentered{} Critique and outlook}
+  {The problem is now measured, not solved.}
+
+\begin{frame}[t]{Plans differ because optimizers trust estimates that real data breaks}
+\source{Our worked example \textperiodcentered{} Leis et al.\ 2015 and 2025}
+\begin{canvas}
+  % callback to the hook
+  \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (0,5.75) {Our example: same answer, 2 movies};
+  \node[plain, anchor=base west, font=\scriptsize] at (0,5.1) {chosen with estimates};
+  \fill[estimate] (0,4.55) rectangle (4.0,4.85);
+  \node[plain, anchor=west, font=\small\bfseries] at (4.1,4.7) {1,022};
+  \node[plain, anchor=base west, font=\scriptsize] at (0,3.9) {chosen with true sizes};
+  \fill[truth] (0,3.35) rectangle ({4.0*107/1022},3.65);
+  \node[plain, anchor=west, font=\small\bfseries] at ({4.0*107/1022 + 0.1},3.5) {107};
+  \node[plain, anchor=base west, font=\scriptsize, text=muted] at (0,2.9) {rows of work};
+  % answers
+  \foreach \y/\qq/\ans in {5.75/{Why can two plans for the same SQL query differ so much in speed?}/{Join size estimates are often far off, and the errors grow with every join. The optimizer then picks plans that only look cheap. The cost model and the plan space matter too, but less.},
+      3.25/{Why did the paper become influential?}/{It turned a vague worry into a shared, measurable benchmark, which has driven ten years of research.},
+      1.3/{Our DuckDB test}/{\todo{after the run}}} {
+    \node[plain, anchor=base west, font=\scriptsize\itshape, text=muted] at (6.0,\y) {\qq};
+    \node[plain, anchor=north west, font=\small, text width=8.4cm, align=left] at (6.0,{\y-0.2}) {\ans};
+  }
+\end{canvas}
+\end{frame}
+
+% ---------------------------------------------------------------- references
+\begin{frame}[t]{References}
+\source{}
+\begin{canvas}
+  \node[plain, anchor=north west, font=\tiny, text width=6.9cm, align=left] at (0,6.0) {%
+    V. Leis, A. Gubichev, A. Mirchev, P. Boncz, A. Kemper, T. Neumann. How Good Are Query Optimizers, Really? \emph{PVLDB} 9(3): 204--215, 2015.\\[4pt]
+    V. Leis, B. Radke, A. Gubichev, A. Mirchev, P. Boncz, A. Kemper, T. Neumann. Query optimization through the looking glass, and what we found running the Join Order Benchmark. \emph{The VLDB Journal} 27(5): 643--668, 2018.\\[4pt]
+    V. Leis, A. Gubichev, A. Mirchev, P. Boncz, A. Kemper, T. Neumann. Still Asking: How Good Are Query Optimizers, Really? \emph{PVLDB} 18(12): 5531--5536, 2025.\\[4pt]
+    VLDB Endowment. VLDB Test of Time Award. vldb.org/awards\_10year.html (accessed 23 Dec 2026).\\[4pt]
+    J. Zhao, K. Su, Y. Yang, X. Yu, P. Koutris, H. Zhang. Debunking the Myth of Join Ordering: Toward Robust SQL Analytics. \emph{SIGMOD} 2025.\\[4pt]
+    DuckDB. Join Operations, DuckDB 2.0 documentation, and benchmark/imdb in the DuckDB repository (accessed 23 Dec 2026).\\[4pt]
+    P. G. Selinger et al. Access Path Selection in a Relational Database Management System. \emph{SIGMOD} 1979.\\[4pt]
+    G. Lohman. Is Query Optimization a “Solved” Problem? ACM SIGMOD Blog, 2014.\\[4pt]
+    G. Moerkotte, T. Neumann, G. Steidl. Preventing Bad Plans by Bounding the Impact of Cardinality Estimation Errors. \emph{PVLDB} 2(1), 2009.};
+  \node[plain, anchor=north west, font=\tiny, text width=6.9cm, align=left] at (7.5,6.0) {%
+    A. Kipf et al. Learned Cardinalities: Estimating Correlated Joins with Deep Learning. \emph{CIDR} 2019.\\[4pt]
+    R. Marcus et al. Bao: Making Learned Query Optimization Practical. \emph{SIGMOD} 2021.\\[4pt]
+    X. Wang et al. Are We Ready For Learned Cardinality Estimation? \emph{PVLDB} 14(9), 2021.\\[4pt]
+    P. Negi et al. Flow-Loss: Learning Cardinality Estimates That Matter. \emph{PVLDB} 14(11), 2021.\\[4pt]
+    K. Lee, A. Dutt, V. R. Narasayya, S. Chaudhuri. Analyzing the Impact of Cardinality Estimation on Execution Plans in Microsoft SQL Server. \emph{PVLDB} 16(11), 2023.\\[4pt]
+    M. Interlandi. Running a Query Optimizer Advisor in Production. \emph{HPTS} 2024.\\[4pt]
+    D. Justen et al. POLAR: Adaptive and Non-invasive Join Order Selection via Plans of Least Resistance. \emph{PVLDB} 17(6), 2024.\\[4pt]
+    Y. Yang, H. Zhao, X. Yu, P. Koutris. Predicate Transfer: Efficient Pre-Filtering on Multi-Join Queries. \emph{CIDR} 2024.\\[4pt]
+    T. Schmidt, V. Leis, P. Boncz, T. Neumann. SQLStorm: Taking Database Benchmarking into the LLM Era. \emph{PVLDB} 18(11), 2025.};
+\end{canvas}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,57 @@
+% trees.tex: the two join trees of our worked example (notes/worked_example.md).
+% Arguments: #1 the color of the joins and edges,
+%            #2, #3, #4 the labels of the three joins, bottom to top,
+%            #5, #6 the rows carried by the two inner edges (they set the edge widths).
+
+% Chosen with estimates (T4): ((director ⋈ movie) ⋈ movie_keyword) ⋈ keyword.
+% True rows produced: 20, 1,000, 2. Estimated: 1, 50, 0.1.
+\newcommand{\chosentree}[6]{%
+  \node[leaf]    (d)  at (0.75,0)   {director\\{\color{muted}Paris-born}};
+  \node[leaf]    (m)  at (2.45,0)   {movie\\{\color{muted}French}};
+  \node[join=#1] (j1) at (1.6,1.2)  {$\bowtie$};
+  \node[leaf]    (mk) at (3.55,1.2) {movie\_keyword\\{\color{muted}all rows}};
+  \node[join=#1] (j2) at (2.575,2.4) {$\bowtie$};
+  \node[leaf]    (k)  at (4.45,2.4) {keyword\\{\color{muted}‘murder’}};
+  \node[join=#1] (j3) at (3.51,3.6) {$\bowtie$};
+  \draw[input] (d) -- (j1);  \draw[input] (m) -- (j1);
+  \draw[input] (mk) -- (j2); \draw[input] (k) -- (j3);
+  \draw[#1, flow=#5] (j1) -- (j2);
+  \draw[#1, flow=#6] (j2) -- (j3);
+  \node[rows, left=4pt of j1] {#2};
+  \node[rows, left=4pt of j2] {#3};
+  \node[rows, left=4pt of j3] {#4};
+}
+
+% Best with true sizes (T1): director ⋈ (movie ⋈ (movie_keyword ⋈ keyword)).
+% True rows produced: 100, 5, 2. Estimated: 100, 5, 0.1.
+\newcommand{\besttree}[6]{%
+  \node[leaf]    (mk) at (2.6,0)    {movie\_keyword\\{\color{muted}all rows}};
+  \node[leaf]    (k)  at (4.5,0)    {keyword\\{\color{muted}‘murder’}};
+  \node[join=#1] (j1) at (3.55,1.2) {$\bowtie$};
+  \node[leaf]    (m)  at (1.55,1.2) {movie\\{\color{muted}French}};
+  \node[join=#1] (j2) at (2.55,2.4) {$\bowtie$};
+  \node[leaf]    (d)  at (0.75,2.4) {director\\{\color{muted}Paris-born}};
+  \node[join=#1] (j3) at (1.65,3.6) {$\bowtie$};
+  \draw[input] (mk) -- (j1); \draw[input] (k) -- (j1);
+  \draw[input] (m) -- (j2);  \draw[input] (d) -- (j3);
+  \draw[#1, flow=#5] (j1) -- (j2);
+  \draw[#1, flow=#6] (j2) -- (j3);
+  \node[rows, right=4pt of j1] {#2};
+  \node[rows, right=4pt of j2] {#3};
+  \node[rows, right=4pt of j3] {#4};
+}
+
+% Label of a join: the true rows in bold, the estimate below in grey.
+\newcommand{\truest}[2]{\textbf{#1}\\{\color{muted}est. #2}}
+
+% A small join tree without labels, used as an icon: four leaves, three joins.
+% #1 the color of the joins and edges.
+\newcommand{\minitree}[1]{%
+  \foreach \p in {(0,0), (0.7,0), (1.05,0.6), (1.4,1.2)}
+    \draw[context, fill=white, rounded corners=1pt] \p ++(-0.17,-0.12) rectangle ++(0.34,0.24);
+  \draw[context] (0,0.12) -- (0.35,0.6) (0.7,0.12) -- (0.35,0.6)
+                 (1.05,0.72) -- (0.7,1.2) (1.4,1.32) -- (1.05,1.8);
+  \draw[#1, line width=1.4pt] (0.35,0.6) -- (0.7,1.2) -- (1.05,1.8);
+  \foreach \p in {(0.35,0.6), (0.7,1.2), (1.05,1.8)}
+    \filldraw[fill=white, draw=#1, line width=0.8pt] \p circle (0.12);
+}
