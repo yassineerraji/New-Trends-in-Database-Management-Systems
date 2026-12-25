@@ -38,40 +38,7 @@
     {Jacopo Fuga \textperiodcentered{} William Peltier \textperiodcentered{} Simon Amar \textperiodcentered{} Yassine Erraji};
   \node[plain, anchor=base west, font=\scriptsize, text=muted] at (0.8,0.95)
     {BSc AIDAMS, CentraleSupélec × ESSEC \textperiodcentered{} January 2027};
-  % Motif: the two join orders of our worked example (d director, m movie, mk movie_keyword, k keyword).
-  % Edge widths follow the true rows each join produces, as on the slides of section 2.
-  % The two trees are mirror images of each other around x = 12.29.
-  % Left: chosen with the estimates (T4). True rows produced: 20, 1,000, 2.
-  \begin{scope}[shift={(9.59,3.38)}, scale=1.2]
-    \node[tleaf] (d) at (0,0) {d};
-    \node[tleaf] (m) at (0.8,0) {m};
-    \node[tjoin=estimate] (j1) at (0.4,0.9) {$\bowtie$};
-    \node[tleaf] (mk) at (1.25,0.9) {mk};
-    \node[tjoin=estimate] (j2) at (0.825,1.8) {$\bowtie$};
-    \node[tleaf] (k) at (1.7,1.8) {k};
-    \node[tjoin=estimate] (j3) at (1.26,2.7) {$\bowtie$};
-    \draw[input] (d) -- (j1);  \draw[input] (m) -- (j1);
-    \draw[input] (mk) -- (j2); \draw[input] (k) -- (j3);
-    \draw[estimate, flow=20] (j1) -- (j2);
-    \draw[estimate, flow=1000] (j2) -- (j3);
-  \end{scope}
-  % Right: best with the true sizes (T1). True rows produced: 100, 5, 2.
-  \begin{scope}[shift={(12.95,3.38)}, scale=1.2]
-    \node[tleaf] (mk) at (0.9,0) {mk};
-    \node[tleaf] (k) at (1.7,0) {k};
-    \node[tjoin=truth] (j1) at (1.3,0.9) {$\bowtie$};
-    \node[tleaf] (m) at (0.45,0.9) {m};
-    \node[tjoin=truth] (j2) at (0.875,1.8) {$\bowtie$};
-    \node[tleaf] (d) at (0,1.8) {d};
-    \node[tjoin=truth] (j3) at (0.44,2.7) {$\bowtie$};
-    \draw[input] (mk) -- (j1); \draw[input] (k) -- (j1);
-    \draw[input] (m) -- (j2);  \draw[input] (d) -- (j3);
-    \draw[truth, flow=100] (j1) -- (j2);
-    \draw[truth, flow=5] (j2) -- (j3);
-  \end{scope}
-  % Rows produced by the joins, centred under each tree.
-  \node[plain, anchor=base, font=\small\bfseries] at (10.61,2.7) {1,022 rows};
-  \node[plain, anchor=base, font=\small\bfseries] at (13.97,2.7) {107 rows};
+  \titlemotif
 \end{scope}
 \end{tikzpicture}
 \end{frame}
@@ -787,5 +754,24 @@
 \end{canvas}
 \end{frame}
 
+
+% ================================================================ thank you
+% Mirrors the title page: same layout, same two join trees.
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+\begin{scope}[shift={(current page.south west)}, x=1cm, y=1cm]
+  \node[plain, anchor=base west, font=\scriptsize, text=muted] at (0.8,7.9)
+    {How Good Are Query Optimizers, Really?};
+  \node[plain, anchor=north west, font=\huge\bfseries] at (0.8,6.95) {Thank you};
+  \node[plain, anchor=north west, font=\large\itshape, text width=7.6cm, align=left] at (0.8,5.6)
+    {Next time a query is slow,\\check the estimates first.};
+  \node[plain, anchor=base west, font=\small\bfseries] at (0.8,1.45)
+    {Jacopo Fuga \textperiodcentered{} William Peltier \textperiodcentered{} Simon Amar \textperiodcentered{} Yassine Erraji};
+  \node[plain, anchor=base west, font=\scriptsize, text=muted] at (0.8,0.95)
+    {BSc AIDAMS, CentraleSupélec × ESSEC \textperiodcentered{} January 2027};
+  \titlemotif
+\end{scope}
+\end{tikzpicture}
+\end{frame}
 
 \end{document}
