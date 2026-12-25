@@ -43,7 +43,7 @@ python3 -m venv .venv
 10,000,000 movie_keyword rows, 500 keywords ('murder' on 20,000 movies). Answer: 400.
 `run_example.py` recounts the true rows of every join from the data. They equal the worked example ×200 for all five trees.
 
-**Part B: JOB query 6a.** We chose it because its 5 tables are few enough to force every join order. Tables: cast_info (36.2 M rows), movie_keyword (4.5 M), name (4.2 M), title (2.5 M), keyword (134 k).
+**Part B: JOB query 6a.** We chose it because its 5 tables are few enough to force every left-deep join order. Tables: cast_info (36.2 M rows), movie_keyword (4.5 M), name (4.2 M), title (2.5 M), keyword (134 k).
 Answer: marvel-cinematic-universe, Downey Jr., Robert, Iron Man 3 (the same as in DuckDB's benchmark answers).
 The 5 tables allow 36 left-deep orders without cross products, so 18 distinct ones once the first two tables are treated as one pair (DuckDB picks the build side itself).
 

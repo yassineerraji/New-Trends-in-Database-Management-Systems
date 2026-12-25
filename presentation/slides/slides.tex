@@ -502,7 +502,7 @@
   % lab card
   \fill[tint, rounded corners=3pt] (6.9,0.15) rectangle (14.4,5.95);
   \foreach \y/\key/\val in {5.55/Engine/{DuckDB 2.0.1, 1 thread, Apple M2, 8 GB},
-      4.8/Data/{our example ×200, and JOB query 6a: 5 tables, few enough to force all 18 join orders},
+      4.8/Data/{our example ×200, and JOB 6a: 5 tables, few enough to force all 18 left-deep orders},
       3.8/Force/{\ttfamily SET disabled\_optimizers =\\\q join\_order\q},
       2.8/Vary/{run-time join filters on (default) and off},
       2.05/Check/{executed plan in DuckDB's profiler: estimated and actual rows},
@@ -515,52 +515,36 @@
 
 % ---------------------------------------------------------------- results: our example
 % Values: experiment/results/example.csv and example_estimates.csv.
-% x position of v thousand rows on the log axis of the left panel (10 to 1,000,000 rows).
-% In thousands, because TeX cannot compute with numbers above 16,383.
-\newcommand{\ax}[1]{{3.56 + 0.68*log10(#1)}}
 % x position of a runtime of t ms in the right panel (0 to 30 ms).
 \newcommand{\tms}[1]{{9.8 + 0.15*(#1)}}
-\begin{frame}[t]{DuckDB makes our 20× error and picks the same plan, at little cost}
+\begin{frame}[t]{DuckDB makes the same error, picks the same plan, and barely slows down}
 \source{Our experiment: DuckDB 2.0.1, our example ×200, 1 thread, median of 10 runs}
 \begin{canvas}
-  % ---- left: DuckDB's estimates for its own plan
-  \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (0,5.75) {DuckDB's estimates for its own plan};
-  \draw[estimate, line width=1.3pt, fill=white] (0.1,5.25) circle (0.1);
-  \node[plain, anchor=west, font=\scriptsize] at (0.3,5.25) {estimated rows};
-  \fill[truth] (2.5,5.25) circle (0.075);
-  \node[plain, anchor=west, font=\scriptsize] at (2.7,5.25) {true rows};
-  \foreach \val/\vt in {0.01/10, 1/{1,000}, 100/{100,000}} {
-    \draw[black!8] (\ax{\val},2.5) -- (\ax{\val},4.95);
-    \node[font=\scriptsize, text=muted] at (\ax{\val},2.2) {\vt};
-  }
-  \draw[context] (\ax{0.01},2.5) -- (\ax{1000},2.5);
-  \node[font=\scriptsize, text=muted] at (\ax{1},1.85) {rows (log scale)};
-  % rows: y / label / estimated and true rows, in thousands / labels of the two values / factor
-  \foreach \y/\lab/\es/\tr/\et/\tl/\fac in {4.5/{\Rd\bowtie\Rm}/0.199/4/199/{4,000}/20,
-      3.75/{\Rd\bowtie\Rm\bowtie\Rmk}/10.523/200/{10,523}/{200,000}/19,
-      3.0/{\Rd\bowtie\Rm\bowtie\Rmk\bowtie\Rk}/0.02/0.4/20/400/20} {
-    \node[plain, anchor=east, font=\scriptsize] at (2.0,\y) {$\lab$};
-    \draw[context, line width=1pt] (\ax{\es},\y) -- (\ax{\tr},\y);
-    \draw[estimate, line width=1.3pt, fill=white] (\ax{\es},\y) circle (0.1);
-    \fill[truth] (\ax{\tr},\y) circle (0.075);
-    \node[font=\scriptsize] at (\ax{\es},\y-0.27) {\et};
-    \node[font=\scriptsize] at (\ax{\tr},\y+0.27) {\tl};
-    \node[plain, anchor=west, font=\small\bfseries] at (5.75,\y) {×\fac};
-  }
-  \node[plain, anchor=base west, font=\scriptsize] at (0,1.42) {Its plan: T4, the tree of our worked example};
+  % ---- left: DuckDB's estimate where the two filters meet (bars to scale: 5 cm = 4,000 rows)
+  \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (0,5.75)
+    {Where the two filters meet: $\Rd\bowtie\Rm$};
+  \node[plain, anchor=base west, font=\scriptsize] at (0,5.05) {DuckDB's estimate};
+  \fill[estimate] (0,4.45) rectangle ({5.0*199/4000},4.75);
+  \node[plain, anchor=west, font=\small\bfseries] at ({5.0*199/4000 + 0.1},4.6) {199};
+  \node[plain, anchor=base west, font=\scriptsize] at (0,3.85) {true rows};
+  \fill[truth] (0,3.25) rectangle (5.0,3.55);
+  \node[plain, anchor=west, font=\small\bfseries] at (5.1,3.4) {4,000};
+  \node[plain, anchor=base west, font=\LARGE\bfseries] at (0,2.2) {×20};
+  \node[plain, anchor=north west, font=\scriptsize, text width=6.0cm, align=left] at (0,2.0)
+    {too low, as in our worked example};
   % ---- right: runtime of each forced tree
   \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (7.0,5.75) {Runtime of each join tree, forced (ms)};
   \fill[truth] (7.1,5.25) circle (0.075);
   \node[plain, anchor=west, font=\scriptsize] at (7.3,5.25) {run-time filters on (default)};
   \draw[truth, line width=1.2pt, fill=white] (11.2,5.25) circle (0.09);
   \node[plain, anchor=west, font=\scriptsize] at (11.4,5.25) {filters off};
-  \node[plain, anchor=base east, font=\tiny, text=muted] at (9.45,4.7) {true join rows};
+  \node[plain, anchor=base east, font=\tiny, text=muted] at (9.45,4.7) {join rows (filters off)};
   \foreach \v in {0, 10, 20, 30} {
     \draw[black!8] (\tms{\v},1.85) -- (\tms{\v},4.6);
     \node[font=\scriptsize, text=muted] at (\tms{\v},1.55) {\v};
   }
   \draw[context] (\tms{0},1.85) -- (\tms{30},1.85);
-  % rows: y / tree / true join rows / ms with filters on / off / label of off / color
+  % rows: y / tree / rows produced by the joins with filters off (= true rows) / ms with filters on / off / label of off / color
   \foreach \y/\name/\rows/\on/\off/\offt/\c in {4.3/T1/{21,400}/14.54/17.41/17.4/truth,
       3.75/T2/{501,400}/14.99/24.30/24.3/truth,
       3.2/T3/{24,400}/14.78/17.15/17.2/truth,
@@ -617,7 +601,7 @@
     \draw[truth, line width=1.2pt, fill=white] (\x,\ys{\off}) circle (0.09);
   }
   \draw[context] (7.65,1.75) -- (10.2,1.75);
-  \node[plain, anchor=north, font=\tiny, text=muted] at (8.93,1.62) {first join: cast\_info $\bowtie$ movie\_keyword (216 M rows)};
+  \node[plain, anchor=north, font=\tiny, text=muted] at (8.93,1.62) {first join: cast\_info $\bowtie$ movie\_keyword (216 M rows without filters)};
   % slowest / fastest forced order
   \foreach \y/\big/\tx in {4.75/{9.2×}/{slowest ÷ fastest order, filters off},
       2.95/{1.4×}/{with filters on (DuckDB's default)}} {
@@ -626,8 +610,8 @@
   }
   \fill[tint, rounded corners=3pt] (0,0.15) rectangle (14.4,1.15);
   \node[plain, anchor=west, font=\small, text width=13.8cm, align=left] at (0.3,0.65)
-    {DuckDB's estimates were off by up to 7×, yet its plan was at least as fast as every forced order.
-     With filters on, no order produced more than 3,588 join rows.};
+    {DuckDB's estimates were off by up to 7×, yet no forced order beat its plan.
+     Join rows: at most 3,588 with filters on, up to 233 M without.};
 \end{canvas}
 \end{frame}
 
@@ -727,7 +711,7 @@
 
 % ================================================================ Conclusion
 \speaker{William Peltier}
-\sectionslide{7}{\tikz\fill[context] (0,0) rectangle (1.05,1.05);}{Conclusion}{Conclusion}{}
+\sectionslide{7}{$\bowtie$}{Conclusion}{Conclusion}{}
   {Why can two plans for the same SQL query differ so much in speed? And why did the paper become influential?}
   {End of 5 \textperiodcentered{} Critique and outlook}
   {The problem is now measured, not solved.}
@@ -772,6 +756,29 @@
   \titlemotif
 \end{scope}
 \end{tikzpicture}
+\end{frame}
+
+% ================================================================ references (backup page, not shown in the video)
+\begin{frame}[t]{References}
+\source{}
+\begin{canvas}
+  \node[plain, anchor=north west, font=\tiny, text width=6.9cm, align=left] at (0,6.0) {%
+    V. Leis, A. Gubichev, A. Mirchev, P. Boncz, A. Kemper, T. Neumann. How Good Are Query Optimizers, Really? \emph{PVLDB} 9(3): 204--215, 2015.\\[4pt]
+    V. Leis, B. Radke, A. Gubichev, A. Mirchev, P. Boncz, A. Kemper, T. Neumann. Query optimization through the looking glass, and what we found running the Join Order Benchmark. \emph{The VLDB Journal} 27(5): 643--668, 2018.\\[4pt]
+    V. Leis, A. Gubichev, A. Mirchev, P. Boncz, A. Kemper, T. Neumann. Still Asking: How Good Are Query Optimizers, Really? \emph{PVLDB} 18(12): 5531--5536, 2025.\\[4pt]
+    G. Lohman. Is Query Optimization a “Solved” Problem? ACM SIGMOD Blog, 2014.\\[4pt]
+    G. Moerkotte, T. Neumann, G. Steidl. Preventing Bad Plans by Bounding the Impact of Cardinality Estimation Errors. \emph{PVLDB} 2(1): 982--993, 2009.\\[4pt]
+    VLDB Endowment. VLDB Test of Time Award. vldb.org/awards\_10year.html (accessed 23 Dec 2026).\\[4pt]
+    DuckDB. Join Operations, DuckDB 2.0 documentation, and benchmark/imdb in the DuckDB repository (accessed 23 Dec 2026).};
+  \node[plain, anchor=north west, font=\tiny, text width=6.9cm, align=left] at (7.5,6.0) {%
+    A. Kipf et al. Learned Cardinalities: Estimating Correlated Joins with Deep Learning. \emph{CIDR} 2019.\\[4pt]
+    X. Wang et al. Are We Ready For Learned Cardinality Estimation? \emph{PVLDB} 14(9): 1640--1654, 2021.\\[4pt]
+    P. Negi et al. Flow-Loss: Learning Cardinality Estimates That Matter. \emph{PVLDB} 14(11): 2019--2032, 2021.\\[4pt]
+    D. Justen et al. POLAR: Adaptive and Non-invasive Join Order Selection via Plans of Least Resistance. \emph{PVLDB} 17(6): 1350--1363, 2024.\\[4pt]
+    Y. Yang, H. Zhao, X. Yu, P. Koutris. Predicate Transfer: Efficient Pre-Filtering on Multi-Join Queries. \emph{CIDR} 2024.\\[4pt]
+    J. Zhao, K. Su, Y. Yang, X. Yu, P. Koutris, H. Zhang. Debunking the Myth of Join Ordering: Toward Robust SQL Analytics. \emph{Proc. ACM Manag. Data} 3(3), SIGMOD 2025.\\[4pt]
+    T. Schmidt, V. Leis, P. Boncz, T. Neumann. SQLStorm: Taking Database Benchmarking into the LLM Era. \emph{PVLDB} 18(11), 2025.};
+\end{canvas}
 \end{frame}
 
 \end{document}
