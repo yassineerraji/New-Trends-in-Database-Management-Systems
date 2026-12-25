@@ -110,6 +110,7 @@
 % \sectionslide{stage}{mark}{section tag}{title}{subtitle}{question}{card label}{card text}
 % Opens a section (big title and its guiding question) and closes the previous one
 % (the grey card at the bottom states its takeaway). Set \speaker before it.
+% Leave the subtitle empty to move the question up. Leave the card text empty to have no card.
 \newcommand{\sectionslide}[8]{%
   \section{#3}
   \begin{frame}[plain]
@@ -118,13 +119,20 @@
     \stagetrack{#1}
     \node[font=\fontsize{88}{88}\selectfont\bfseries, text=context] at (2.25,4.15) {#2};
     \node[plain, anchor=base west, font=\LARGE\bfseries] at (3.9,5.35) {#4};
-    \node[plain, anchor=base west, font=\normalsize, text=muted] at (3.92,4.75) {#5};
-    \node[plain, anchor=north west, font=\large\itshape, text width=10.9cm, align=left]
-      (question) at (3.92,4.2) {#6};
+    \if\relax\detokenize{#5}\relax
+      \node[plain, anchor=north west, font=\large\itshape, text width=10.9cm, align=left]
+        (question) at (3.92,4.85) {#6};
+    \else
+      \node[plain, anchor=base west, font=\normalsize, text=muted] at (3.92,4.75) {#5};
+      \node[plain, anchor=north west, font=\large\itshape, text width=10.9cm, align=left]
+        (question) at (3.92,4.2) {#6};
+    \fi
     \node[plain, anchor=north west, font=\small, text=muted] at ([yshift=-0.35cm]question.south west) {\thespeaker};
-    \fill[tint] (0.8,0.5) rectangle (15.2,1.95);
-    \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (1.1,1.62) {#7};
-    \node[plain, anchor=north west, font=\small, text width=13.8cm, align=left] at (1.1,1.42) {#8};
+    \if\relax\detokenize{#8}\relax\else
+      \fill[tint] (0.8,0.5) rectangle (15.2,1.95);
+      \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (1.1,1.62) {#7};
+      \node[plain, anchor=north west, font=\small, text width=13.8cm, align=left] at (1.1,1.42) {#8};
+    \fi
     \node[plain, anchor=east, font=\tiny, text=muted] at (15.2,0.25) {\insertframenumber};
   \end{scope}
   \end{tikzpicture}
