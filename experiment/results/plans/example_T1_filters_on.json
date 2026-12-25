@@ -1,0 +1,226 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0,
+        "total_read_operations": 0,
+        "total_read_time": 0.0,
+        "total_write_operations": 0,
+        "total_write_time": 0.0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "name": "RESULT_COLLECTOR",
+            "timing": 9.58e-7,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {
+                        "Aggregates": "count_star()",
+                        "Estimated Cardinality": "1"
+                    },
+                    "intermediate_rows": 1,
+                    "intermediate_size_bytes": 8,
+                    "name": "UNGROUPED_AGGREGATE",
+                    "timing": 7.91e-7,
+                    "type": "UNGROUPED_AGGREGATE",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Join Type": "INNER",
+                                "Conditions": "director_id = id",
+                                "Estimated Cardinality": "10000000"
+                            },
+                            "intermediate_rows": 400,
+                            "intermediate_size_bytes": 40368,
+                            "name": "HASH_JOIN",
+                            "timing": 0.000116375,
+                            "type": "HASH_JOIN",
+                            "children": [
+                                {
+                                    "extra_info": {
+                                        "Join Type": "INNER",
+                                        "Conditions": "movie_id = id",
+                                        "Estimated Cardinality": "10000000"
+                                    },
+                                    "intermediate_rows": 1000,
+                                    "intermediate_size_bytes": 49064,
+                                    "name": "HASH_JOIN",
+                                    "timing": 0.000266706,
+                                    "type": "HASH_JOIN",
+                                    "children": [
+                                        {
+                                            "extra_info": {
+                                                "Join Type": "INNER",
+                                                "Conditions": "keyword_id = id",
+                                                "Estimated Cardinality": "10000000"
+                                            },
+                                            "intermediate_rows": 1000,
+                                            "intermediate_size_bytes": 16064,
+                                            "name": "HASH_JOIN",
+                                            "timing": 0.0004924130000000062,
+                                            "type": "HASH_JOIN",
+                                            "children": [
+                                                {
+                                                    "extra_info": {
+                                                        "Table": "example.main.movie_keyword",
+                                                        "Type": "Sequential Scan",
+                                                        "Projections": [
+                                                            "keyword_id",
+                                                            "movie_id"
+                                                        ],
+                                                        "Dynamic Filters": [
+                                                            "(keyword_id = 0)",
+                                                            "optional: movie_id IN PRF(id)"
+                                                        ],
+                                                        "Estimated Cardinality": "10000000"
+                                                    },
+                                                    "intermediate_rows": 1000,
+                                                    "intermediate_size_bytes": 16000,
+                                                    "name": "SEQ_SCAN",
+                                                    "row_groups_scanned": 82,
+                                                    "rows_scanned": 10000000,
+                                                    "timing": 0.012474636999999995,
+                                                    "total_row_groups_to_scan": 82,
+                                                    "type": "TABLE_SCAN"
+                                                },
+                                                {
+                                                    "extra_info": {
+                                                        "Table": "example.main.keyword",
+                                                        "Type": "Sequential Scan",
+                                                        "Projections": "id",
+                                                        "Filters": "(keyword = 'murder')",
+                                                        "Estimated Cardinality": "500"
+                                                    },
+                                                    "intermediate_rows": 1,
+                                                    "intermediate_size_bytes": 8,
+                                                    "name": "SEQ_SCAN",
+                                                    "row_groups_scanned": 1,
+                                                    "rows_scanned": 500,
+                                                    "timing": 0.000007958,
+                                                    "total_row_groups_to_scan": 1,
+                                                    "type": "TABLE_SCAN"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "extra_info": {
+                                                "Table": "example.main.movie",
+                                                "Type": "Sequential Scan",
+                                                "Projections": [
+                                                    "id",
+                                                    "director_id"
+                                                ],
+                                                "Filters": "(country = 'France')",
+                                                "Estimated Cardinality": "200000"
+                                            },
+                                            "intermediate_rows": 10000,
+                                            "intermediate_size_bytes": 160000,
+                                            "name": "SEQ_SCAN",
+                                            "row_groups_scanned": 2,
+                                            "rows_scanned": 200000,
+                                            "timing": 0.0005260369999999997,
+                                            "total_row_groups_to_scan": 2,
+                                            "type": "TABLE_SCAN"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "extra_info": {
+                                        "Table": "example.main.director",
+                                        "Type": "Sequential Scan",
+                                        "Projections": "id",
+                                        "Filters": "(birth_city = 'Paris')",
+                                        "Estimated Cardinality": "20000"
+                                    },
+                                    "intermediate_rows": 400,
+                                    "intermediate_size_bytes": 3200,
+                                    "name": "SEQ_SCAN",
+                                    "row_groups_scanned": 1,
+                                    "rows_scanned": 20000,
+                                    "timing": 0.00004624899999999999,
+                                    "total_row_groups_to_scan": 1,
+                                    "type": "TABLE_SCAN"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000003541,
+        "aggregate_reuse": 0.000001708,
+        "build_side_probe_side": 0.000014333,
+        "column_lifetime": 0.000011875,
+        "common_aggregate": 0.000001542,
+        "common_subexpressions": 4.59e-7,
+        "common_subplan": 0.000025333,
+        "cte_filter_pusher": 2.92e-7,
+        "cte_inlining": 1.67e-7,
+        "deliminator": 1.67e-7,
+        "duplicate_groups": 0.000001541,
+        "empty_result_pullup": 2.08e-7,
+        "expression_rewriter": 0.000031042,
+        "filter_pullup": 0.000004208,
+        "filter_pushdown": 0.000045125,
+        "grouping_sets": 3.33e-7,
+        "in_clause": 2.09e-7,
+        "join_elimination": 0.00000175,
+        "join_filter_pushdown": 0.000027625,
+        "late_materialization": 2.08e-7,
+        "limit_pushdown": 1.66e-7,
+        "outer_join_simplification": 0.000002667,
+        "partial_aggregate_pushdown": 5.84e-7,
+        "partitioned_execution": 5.83e-7,
+        "projection_placement": 0.000001584,
+        "projection_pullup": 0.000003667,
+        "redundant_order_keys": 0.00000175,
+        "regex_range": 1.25e-7,
+        "reorder_filter": 0.000001417,
+        "row_group_pruner": 1.25e-7,
+        "row_number_rewriter": 2.08e-7,
+        "sampling_pushdown": 1.67e-7,
+        "scalar_fn_pushdown": 1.25e-7,
+        "self_join_aggregate": 2.92e-7,
+        "statistics_propagation": 0.000021958,
+        "top_n": 1.25e-7,
+        "top_n_window_elimination": 6.66e-7,
+        "total_time": 0.000263292,
+        "type_pushdown": 2.08e-7,
+        "unnest_rewriter": 2.5e-7,
+        "unused_columns": 0.00001325,
+        "window_self_join": 1.25e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000004459,
+        "create_plan": 0.000008,
+        "resolve_types": 5e-7,
+        "total_time": 0.000016416
+    },
+    "planner": {
+        "binding_time": 0.000069959,
+        "total_time": 0.00015425
+    },
+    "query": {
+        "cpu_time": 0.013932124000000002,
+        "sql": "SELECT count(*) FROM director d JOIN (movie m JOIN (movie_keyword mk JOIN keyword k ON mk.keyword_id = k.id) ON m.id = mk.movie_id) ON d.id = m.director_id WHERE d.birth_city = 'Paris' AND m.country = 'France' AND k.keyword = 'murder'",
+        "total_intermediate_rows": 13802,
+        "total_intermediate_size_bytes": 284712,
+        "total_row_groups_scanned": 86,
+        "total_row_groups_to_scan": 86,
+        "total_rows_scanned": 10220500,
+        "total_time": 0.015137958
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 53702216,
+        "peak_streaming_buffer_size": 8,
+        "peak_temp_dir_size": 0,
+        "total_bytes_spilled": 0,
+        "total_memory_allocated": 8650752
+    }
+}

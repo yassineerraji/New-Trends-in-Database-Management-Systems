@@ -1,0 +1,308 @@
+{
+    "io": {
+        "total_bytes_read": 0,
+        "total_bytes_written": 0,
+        "total_read_operations": 0,
+        "total_read_time": 0.0,
+        "total_write_operations": 0,
+        "total_write_time": 0.0
+    },
+    "operator": [
+        {
+            "extra_info": {},
+            "intermediate_rows": 0,
+            "intermediate_size_bytes": 0,
+            "name": "RESULT_COLLECTOR",
+            "timing": 0.0000036670000000000002,
+            "type": "RESULT_COLLECTOR",
+            "children": [
+                {
+                    "extra_info": {
+                        "Aggregates": [
+                            "min(#0)",
+                            "min(#1)",
+                            "min(#2)"
+                        ],
+                        "Estimated Cardinality": "1"
+                    },
+                    "intermediate_rows": 1,
+                    "intermediate_size_bytes": 8240,
+                    "name": "UNGROUPED_AGGREGATE",
+                    "timing": 0.000005125,
+                    "type": "UNGROUPED_AGGREGATE",
+                    "children": [
+                        {
+                            "extra_info": {
+                                "Projections": [
+                                    "keyword",
+                                    "name",
+                                    "title"
+                                ],
+                                "Estimated Cardinality": "36244344"
+                            },
+                            "intermediate_rows": 6,
+                            "intermediate_size_bytes": 21160,
+                            "name": "PROJECTION",
+                            "timing": 5.41e-7,
+                            "type": "PROJECTION",
+                            "children": [
+                                {
+                                    "extra_info": {
+                                        "Join Type": "INNER",
+                                        "Conditions": "person_id = id",
+                                        "Estimated Cardinality": "36244344"
+                                    },
+                                    "intermediate_rows": 6,
+                                    "intermediate_size_bytes": 21160,
+                                    "name": "HASH_JOIN",
+                                    "timing": 0.000077,
+                                    "type": "HASH_JOIN",
+                                    "children": [
+                                        {
+                                            "extra_info": {
+                                                "Join Type": "INNER",
+                                                "Conditions": "movie_id = id",
+                                                "Estimated Cardinality": "36244344"
+                                            },
+                                            "intermediate_rows": 1224,
+                                            "intermediate_size_bytes": 60840,
+                                            "name": "HASH_JOIN",
+                                            "timing": 0.011193252999999993,
+                                            "type": "HASH_JOIN",
+                                            "children": [
+                                                {
+                                                    "extra_info": {
+                                                        "Join Type": "INNER",
+                                                        "Conditions": "keyword_id = id",
+                                                        "Estimated Cardinality": "36244344"
+                                                    },
+                                                    "intermediate_rows": 1242,
+                                                    "intermediate_size_bytes": 46584,
+                                                    "name": "HASH_JOIN",
+                                                    "timing": 0.22651830000005527,
+                                                    "type": "HASH_JOIN",
+                                                    "children": [
+                                                        {
+                                                            "extra_info": {
+                                                                "Join Type": "INNER",
+                                                                "Conditions": "movie_id = movie_id",
+                                                                "Estimated Cardinality": "36244344"
+                                                            },
+                                                            "intermediate_rows": 215765477,
+                                                            "intermediate_size_bytes": 2589185724,
+                                                            "name": "HASH_JOIN",
+                                                            "timing": 1.4165401819999157,
+                                                            "type": "HASH_JOIN",
+                                                            "children": [
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Table": "job.main.cast_info",
+                                                                        "Type": "Sequential Scan",
+                                                                        "Projections": [
+                                                                            "movie_id",
+                                                                            "person_id"
+                                                                        ],
+                                                                        "Filters": "((movie_id >= 2) AND (movie_id <= 2525971))",
+                                                                        "Estimated Cardinality": "36244344"
+                                                                    },
+                                                                    "intermediate_rows": 36244327,
+                                                                    "intermediate_size_bytes": 289954616,
+                                                                    "name": "SEQ_SCAN",
+                                                                    "row_groups_scanned": 295,
+                                                                    "rows_scanned": 36244344,
+                                                                    "timing": 0.05509234800000001,
+                                                                    "total_row_groups_to_scan": 295,
+                                                                    "type": "TABLE_SCAN"
+                                                                },
+                                                                {
+                                                                    "extra_info": {
+                                                                        "Table": "job.main.movie_keyword",
+                                                                        "Type": "Sequential Scan",
+                                                                        "Projections": [
+                                                                            "movie_id",
+                                                                            "keyword_id"
+                                                                        ],
+                                                                        "Estimated Cardinality": "4523930"
+                                                                    },
+                                                                    "intermediate_rows": 4523930,
+                                                                    "intermediate_size_bytes": 36191440,
+                                                                    "name": "SEQ_SCAN",
+                                                                    "row_groups_scanned": 37,
+                                                                    "rows_scanned": 4523930,
+                                                                    "timing": 0.007506837999999988,
+                                                                    "total_row_groups_to_scan": 37,
+                                                                    "type": "TABLE_SCAN"
+                                                                }
+                                                            ]
+                                                        },
+                                                        {
+                                                            "extra_info": {
+                                                                "Table": "job.main.keyword",
+                                                                "Type": "Sequential Scan",
+                                                                "Projections": [
+                                                                    "id",
+                                                                    "keyword"
+                                                                ],
+                                                                "Filters": "(keyword = 'marvel-cinematic-universe')",
+                                                                "Estimated Cardinality": "134170"
+                                                            },
+                                                            "intermediate_rows": 1,
+                                                            "intermediate_size_bytes": 28692,
+                                                            "name": "SEQ_SCAN",
+                                                            "row_groups_scanned": 2,
+                                                            "rows_scanned": 134170,
+                                                            "timing": 0.0029083340000000003,
+                                                            "total_row_groups_to_scan": 2,
+                                                            "type": "TABLE_SCAN"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "extra_info": {
+                                                        "Expression": "(id BETWEEN 2 AND 2525971)",
+                                                        "Estimated Cardinality": "2528312"
+                                                    },
+                                                    "intermediate_rows": 391549,
+                                                    "intermediate_size_bytes": 387640316,
+                                                    "name": "FILTER",
+                                                    "timing": 0.0009389239999999908,
+                                                    "type": "FILTER",
+                                                    "children": [
+                                                        {
+                                                            "extra_info": {
+                                                                "Table": "job.main.title",
+                                                                "Type": "Sequential Scan",
+                                                                "Projections": [
+                                                                    "id",
+                                                                    "title"
+                                                                ],
+                                                                "Filters": "(production_year > 2010.0)",
+                                                                "Estimated Cardinality": "0"
+                                                            },
+                                                            "intermediate_rows": 391666,
+                                                            "intermediate_size_bytes": 387642656,
+                                                            "name": "SEQ_SCAN",
+                                                            "row_groups_scanned": 21,
+                                                            "rows_scanned": 2528312,
+                                                            "timing": 0.06461101699999995,
+                                                            "total_row_groups_to_scan": 21,
+                                                            "type": "TABLE_SCAN"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "extra_info": {
+                                                "Expression": "(id <= 4061926)",
+                                                "Estimated Cardinality": "4167491"
+                                            },
+                                            "intermediate_rows": 2,
+                                            "intermediate_size_bytes": 4136,
+                                            "name": "FILTER",
+                                            "timing": 0.000005583999999999999,
+                                            "type": "FILTER",
+                                            "children": [
+                                                {
+                                                    "extra_info": {
+                                                        "Table": "job.main.\"name\"",
+                                                        "Type": "Sequential Scan",
+                                                        "Projections": [
+                                                            "id",
+                                                            "name"
+                                                        ],
+                                                        "Filters": "(name ~~ '%Downey%Robert%')",
+                                                        "Estimated Cardinality": "0"
+                                                    },
+                                                    "intermediate_rows": 2,
+                                                    "intermediate_size_bytes": 1046536,
+                                                    "name": "SEQ_SCAN",
+                                                    "row_groups_scanned": 34,
+                                                    "rows_scanned": 4167491,
+                                                    "timing": 0.128949414,
+                                                    "total_row_groups_to_scan": 34,
+                                                    "type": "TABLE_SCAN"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "optimizer": {
+        "aggregate_function_rewriter": 0.000004791,
+        "aggregate_reuse": 0.000002917,
+        "build_side_probe_side": 0.000026083,
+        "column_lifetime": 0.000023251,
+        "common_aggregate": 0.000005125,
+        "common_subexpressions": 0.00000125,
+        "common_subplan": 0.000042417,
+        "cte_filter_pusher": 5.42e-7,
+        "cte_inlining": 4.17e-7,
+        "deliminator": 3.75e-7,
+        "duplicate_groups": 0.000003417,
+        "empty_result_pullup": 4.58e-7,
+        "expression_rewriter": 0.000037291,
+        "filter_pullup": 0.000007833,
+        "filter_pushdown": 0.000054125,
+        "grouping_sets": 5e-7,
+        "in_clause": 3.75e-7,
+        "join_elimination": 0.000003083,
+        "late_materialization": 5.83e-7,
+        "limit_pushdown": 2.91e-7,
+        "outer_join_simplification": 0.000004125,
+        "partial_aggregate_pushdown": 0.000001334,
+        "partitioned_execution": 9.17e-7,
+        "projection_placement": 0.000003584,
+        "projection_pullup": 0.000006,
+        "redundant_order_keys": 0.000002417,
+        "regex_range": 4.16e-7,
+        "reorder_filter": 0.000004417,
+        "row_group_pruner": 2.08e-7,
+        "row_number_rewriter": 5e-7,
+        "sampling_pushdown": 3.34e-7,
+        "scalar_fn_pushdown": 2.5e-7,
+        "self_join_aggregate": 9.16e-7,
+        "statistics_propagation": 0.000062,
+        "top_n": 4.16e-7,
+        "top_n_window_elimination": 0.000001791,
+        "total_time": 0.000367292,
+        "type_pushdown": 2.92e-7,
+        "unnest_rewriter": 5.83e-7,
+        "unused_columns": 0.000019208,
+        "window_self_join": 3.33e-7
+    },
+    "physical_planner": {
+        "column_binding": 0.000007375,
+        "create_plan": 0.000016208,
+        "resolve_types": 7.5e-7,
+        "total_time": 0.000029334
+    },
+    "planner": {
+        "binding_time": 0.000178042,
+        "total_time": 0.000282416
+    },
+    "query": {
+        "cpu_time": 1.9143505269999712,
+        "sql": "SELECT MIN(k.keyword) AS movie_keyword, MIN(n.name) AS actor_name, MIN(t.title) AS marvel_movie FROM ((((cast_info ci JOIN movie_keyword mk ON ci.movie_id = mk.movie_id) JOIN keyword k ON k.id = mk.keyword_id) JOIN title t ON t.id = mk.movie_id AND t.id = ci.movie_id) JOIN name n ON n.id = ci.person_id) WHERE k.keyword = 'marvel-cinematic-universe' AND n.name LIKE '%Downey%Robert%' AND t.production_year > 2010",
+        "total_intermediate_rows": 257319433,
+        "total_intermediate_size_bytes": 3691852100,
+        "total_row_groups_scanned": 389,
+        "total_row_groups_to_scan": 389,
+        "total_rows_scanned": 47598247,
+        "total_time": 1.999594792
+    },
+    "system": {
+        "blocked_thread_time": 0.0,
+        "peak_buffer_memory": 490397696,
+        "peak_streaming_buffer_size": 8240,
+        "peak_temp_dir_size": 0,
+        "total_bytes_spilled": 0,
+        "total_memory_allocated": 105906176
+    }
+}

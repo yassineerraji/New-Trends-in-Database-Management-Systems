@@ -1,0 +1,4 @@
+join,estimated_rows,true_rows,executed_rows,q_error
+d ⋈ m,199,4000,4000,20.1
+d ⋈ m ⋈ mk,10523,200000,400,19.0
+d ⋈ m ⋈ mk ⋈ k,20,400,400,20.0

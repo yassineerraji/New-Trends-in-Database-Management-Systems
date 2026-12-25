@@ -530,39 +530,137 @@
   \begin{scope}[shift={(3.6,2.6)}] \minitree{muted} \end{scope}
   \node[plain, anchor=north, font=\scriptsize, text width=2.6cm, align=center] at (1.2,2.25) {DuckDB's own join order};
   \node[plain, anchor=north, font=\scriptsize, text width=2.6cm, align=center] at (4.3,2.25) {each forced join order};
+  \node[plain, anchor=north west, font=\scriptsize, text width=6.2cm, align=left] at (0,1.25)
+    {\textbf{Run-time join filter:} once a hash table is built, DuckDB uses its keys to skip, already during the scan, rows that cannot find a match.};
   % lab card
   \fill[tint, rounded corners=3pt] (6.9,0.15) rectangle (14.4,5.95);
-  \foreach \y/\key/\val in {5.6/Engine/{DuckDB, version \todo{after the run}},
-      4.7/Data/{our example, scaled up, and one JOB query \todo{to choose}},
-      3.75/Force/{\ttfamily SET disabled\_optimizers =\\\q join\_order,build\_side\_probe\_side\q},
-      2.7/Check/{\sql{EXPLAIN ANALYZE}: estimated vs.\ actual rows},
-      1.8/Measure/{runtime over \todo{n} repetitions},
-      0.9/Report/{machine and threads \todo{after the run}}} {
+  \foreach \y/\key/\val in {5.55/Engine/{DuckDB 2.0.1, 1 thread, Apple M2, 8 GB},
+      4.8/Data/{our example ×200, and JOB query 6a: 5 tables, few enough to force all 18 join orders},
+      3.8/Force/{\ttfamily SET disabled\_optimizers =\\\q join\_order\q},
+      2.8/Vary/{run-time join filters on (default) and off},
+      2.05/Check/{executed plan in DuckDB's profiler: estimated and actual rows},
+      1.05/Measure/{median of 10 runs, after 1 warm-up}} {
     \node[plain, anchor=north west, font=\scriptsize\bfseries, text=muted] at (7.2,\y) {\key};
     \node[plain, anchor=north west, font=\scriptsize, text width=5.8cm, align=left] at (8.5,\y) {\val};
   }
 \end{canvas}
 \end{frame}
 
-% ---------------------------------------------------------------- results (after the run)
-\begin{frame}[t]{Results on our example \todo{message written after the run}}
-\source{Our experiment}
+% ---------------------------------------------------------------- results: our example
+% Values: experiment/results/example.csv and example_estimates.csv.
+% x position of v thousand rows on the log axis of the left panel (10 to 1,000,000 rows).
+% In thousands, because TeX cannot compute with numbers above 16,383.
+\newcommand{\ax}[1]{{3.56 + 0.68*log10(#1)}}
+% x position of a runtime of t ms in the right panel (0 to 30 ms).
+\newcommand{\tms}[1]{{9.8 + 0.15*(#1)}}
+\begin{frame}[t]{DuckDB makes our 20× error and picks the same plan, at little cost}
+\source{Our experiment: DuckDB 2.0.1, our example ×200, 1 thread, median of 10 runs}
 \begin{canvas}
-  \draw[context, dashed, rounded corners=4pt] (0,0.3) rectangle (14.4,5.9);
-  \node[font=\small\bfseries, text=muted] at (7.2,3.6) {Placeholder, filled after the experiment};
-  \node[font=\scriptsize, text=muted, text width=10cm, align=center] at (7.2,2.8)
-    {Planned visual: the runtime of every forced join order as a dot, DuckDB's own plan highlighted.
-     Estimated vs.\ actual rows for each join.};
+  % ---- left: DuckDB's estimates for its own plan
+  \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (0,5.75) {DuckDB's estimates for its own plan};
+  \draw[estimate, line width=1.3pt, fill=white] (0.1,5.25) circle (0.1);
+  \node[plain, anchor=west, font=\scriptsize] at (0.3,5.25) {estimated rows};
+  \fill[truth] (2.5,5.25) circle (0.075);
+  \node[plain, anchor=west, font=\scriptsize] at (2.7,5.25) {true rows};
+  \foreach \val/\vt in {0.01/10, 1/{1,000}, 100/{100,000}} {
+    \draw[black!8] (\ax{\val},2.5) -- (\ax{\val},4.95);
+    \node[font=\scriptsize, text=muted] at (\ax{\val},2.2) {\vt};
+  }
+  \draw[context] (\ax{0.01},2.5) -- (\ax{1000},2.5);
+  \node[font=\scriptsize, text=muted] at (\ax{1},1.85) {rows (log scale)};
+  % rows: y / label / estimated and true rows, in thousands / labels of the two values / factor
+  \foreach \y/\lab/\es/\tr/\et/\tl/\fac in {4.5/{\Rd\bowtie\Rm}/0.199/4/199/{4,000}/20,
+      3.75/{\Rd\bowtie\Rm\bowtie\Rmk}/10.523/200/{10,523}/{200,000}/19,
+      3.0/{\Rd\bowtie\Rm\bowtie\Rmk\bowtie\Rk}/0.02/0.4/20/400/20} {
+    \node[plain, anchor=east, font=\scriptsize] at (2.0,\y) {$\lab$};
+    \draw[context, line width=1pt] (\ax{\es},\y) -- (\ax{\tr},\y);
+    \draw[estimate, line width=1.3pt, fill=white] (\ax{\es},\y) circle (0.1);
+    \fill[truth] (\ax{\tr},\y) circle (0.075);
+    \node[font=\scriptsize] at (\ax{\es},\y-0.27) {\et};
+    \node[font=\scriptsize] at (\ax{\tr},\y+0.27) {\tl};
+    \node[plain, anchor=west, font=\small\bfseries] at (5.75,\y) {×\fac};
+  }
+  \node[plain, anchor=base west, font=\scriptsize] at (0,1.42) {Its plan: T4, the tree of our worked example};
+  % ---- right: runtime of each forced tree
+  \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (7.0,5.75) {Runtime of each join tree, forced (ms)};
+  \fill[truth] (7.1,5.25) circle (0.075);
+  \node[plain, anchor=west, font=\scriptsize] at (7.3,5.25) {run-time filters on (default)};
+  \draw[truth, line width=1.2pt, fill=white] (11.2,5.25) circle (0.09);
+  \node[plain, anchor=west, font=\scriptsize] at (11.4,5.25) {filters off};
+  \node[plain, anchor=base east, font=\tiny, text=muted] at (9.45,4.7) {true join rows};
+  \foreach \v in {0, 10, 20, 30} {
+    \draw[black!8] (\tms{\v},1.85) -- (\tms{\v},4.6);
+    \node[font=\scriptsize, text=muted] at (\tms{\v},1.55) {\v};
+  }
+  \draw[context] (\tms{0},1.85) -- (\tms{30},1.85);
+  % rows: y / tree / true join rows / ms with filters on / off / label of off / color
+  \foreach \y/\name/\rows/\on/\off/\offt/\c in {4.3/T1/{21,400}/14.54/17.41/17.4/truth,
+      3.75/T2/{501,400}/14.99/24.30/24.3/truth,
+      3.2/T3/{24,400}/14.78/17.15/17.2/truth,
+      2.65/T4/{204,400}/15.27/20.15/20.2/estimate,
+      2.1/T5/{700,400}/14.87/26.28/26.3/truth} {
+    \node[plain, anchor=west, font=\scriptsize\bfseries] at (7.0,\y) {\name};
+    \node[plain, anchor=east, font=\scriptsize] at (9.45,\y) {\rows};
+    \draw[context, line width=1pt] (\tms{\on},\y) -- (\tms{\off},\y);
+    \fill[\c] (\tms{\on},\y) circle (0.075);
+    \draw[\c, line width=1.2pt, fill=white] (\tms{\off},\y) circle (0.09);
+    \node[plain, anchor=west, font=\scriptsize, xshift=0.17cm] at (\tms{\off},\y) {\offt};
+  }
+  \node[plain, anchor=west, font=\tiny, text=muted] at (7.0,2.39) {DuckDB's choice};
+  \node[font=\scriptsize] at (\tms{15},4.62) {all ≈ 15};
+  % why so little
+  \fill[tint, rounded corners=3pt] (0,0.15) rectangle (14.4,1.15);
+  \node[plain, anchor=west, font=\small, text width=13.8cm, align=left] at (0.3,0.65)
+    {\textbf{Why so little?} Every tree reads all 10 M movie\_keyword rows and probes a hash table with them.
+     Run-time filters also cut T4's join rows from 204,400 to 4,800.};
 \end{canvas}
 \end{frame}
 
-\begin{frame}[t]{Results on one real JOB query \todo{message written after the run}}
-\source{Our experiment}
+% ---------------------------------------------------------------- results: JOB 6a
+% Values: experiment/results/job6a.csv (median runtimes, in seconds).
+% y position of a runtime of s seconds on the log axis (0.2 to 3 s).
+\newcommand{\ys}[1]{{1.95 + 2.75*log10((#1)/0.2)}}
+\begin{frame}[t]{On JOB 6a, run-time filters shrink the join-order gap from 9.2× to 1.4×}
+\source{Our experiment: DuckDB 2.0.1, JOB query 6a on IMDb, 1 thread, median of 10 runs}
 \begin{canvas}
-  \draw[context, dashed, rounded corners=4pt] (0,0.3) rectangle (14.4,5.9);
-  \node[font=\small\bfseries, text=muted] at (7.2,3.6) {Placeholder, filled after the experiment};
-  \node[font=\scriptsize, text=muted, text width=10cm, align=center] at (7.2,2.8)
-    {Planned visual: the same comparison on one JOB query, shown the same way.};
+  \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (0,5.75)
+    {Runtime (log scale) of DuckDB's plan and of the 18 forced left-deep orders};
+  \fill[truth] (1.0,5.3) circle (0.075);
+  \node[plain, anchor=west, font=\scriptsize] at (1.2,5.3) {run-time filters on (default)};
+  \draw[truth, line width=1.2pt, fill=white] (4.9,5.3) circle (0.09);
+  \node[plain, anchor=west, font=\scriptsize] at (5.1,5.3) {filters off};
+  \foreach \s/\st in {0.2/0.2, 0.5/0.5, 1/1, 2/2} {
+    \draw[black!8] (0.95,\ys{\s}) -- (10.35,\ys{\s});
+    \node[plain, anchor=east, font=\scriptsize, text=muted] at (0.8,\ys{\s}) {\st\,s};
+  }
+  \draw[context] (0.95,\ys{0.2}) -- (10.35,\ys{0.2});
+  % DuckDB's own plan (orange), then the 18 forced orders sorted by their runtime with filters off
+  \draw[context, line width=1pt] (1.4,\ys{0.2226}) -- (1.4,\ys{0.3189});
+  \fill[estimate] (1.4,\ys{0.2226}) circle (0.075);
+  \draw[estimate, line width=1.2pt, fill=white] (1.4,\ys{0.3189}) circle (0.09);
+  \node[plain, anchor=north, font=\tiny, text=muted] at (1.4,1.78) {DuckDB};
+  % rank / runtime with filters off / on (s)
+  \foreach \i/\off/\on in {1/0.3260/0.2318, 2/0.3261/0.2314, 3/0.3273/0.2300, 4/0.3458/0.2306,
+      5/0.3993/0.3162, 6/0.4010/0.3159, 7/0.4077/0.3152, 8/0.5344/0.2306, 9/0.5402/0.2295,
+      10/0.7096/0.3170, 11/0.9146/0.3164, 12/0.9248/0.3173, 13/1.9868/0.3147, 14/2.0054/0.3163,
+      15/2.0659/0.3194, 16/2.0671/0.3250, 17/2.9370/0.3131, 18/2.9846/0.3149} {
+    \pgfmathsetmacro{\x}{1.95 + 0.45*\i}
+    \draw[context, line width=1pt] (\x,\ys{\on}) -- (\x,\ys{\off});
+    \fill[truth] (\x,\ys{\on}) circle (0.075);
+    \draw[truth, line width=1.2pt, fill=white] (\x,\ys{\off}) circle (0.09);
+  }
+  \draw[context] (7.65,1.75) -- (10.2,1.75);
+  \node[plain, anchor=north, font=\tiny, text=muted] at (8.93,1.62) {first join: cast\_info $\bowtie$ movie\_keyword (216 M rows)};
+  % slowest / fastest forced order
+  \foreach \y/\big/\tx in {4.75/{9.2×}/{slowest ÷ fastest order, filters off},
+      2.95/{1.4×}/{with filters on (DuckDB's default)}} {
+    \node[plain, anchor=base west, font=\LARGE\bfseries] at (11.0,\y) {\big};
+    \node[plain, anchor=north west, font=\scriptsize, text width=3.3cm, align=left] at (11.0,{\y-0.2}) {\tx};
+  }
+  \fill[tint, rounded corners=3pt] (0,0.15) rectangle (14.4,1.15);
+  \node[plain, anchor=west, font=\small, text width=13.8cm, align=left] at (0.3,0.65)
+    {DuckDB's estimates were off by up to 7×, yet its plan was at least as fast as every forced order.
+     With filters on, no order produced more than 3,588 join rows.};
 \end{canvas}
 \end{frame}
 
@@ -570,7 +668,7 @@
 \sectionslide{5}{4}{4. Impact}{Impact}{}
   {Why did the paper become influential, and what happened afterwards?}
   {End of the bonus experiment}
-  {\todo{takeaway written after the run}}
+  {DuckDB still makes our 20× error and picks the same plan.\\Its run-time filters make bad join orders cost much less.}
 
 % ---------------------------------------------------------------- why it mattered
 \begin{frame}[t]{The paper put numbers to what database experts had long suspected}
@@ -668,7 +766,7 @@
   {The problem is now measured, not solved.}
 
 \begin{frame}[t]{Plans differ mostly because real data breaks the estimates}
-\source{Our worked example \textperiodcentered{} Leis et al.\ 2015 and 2025}
+\source{Our worked example and DuckDB experiment \textperiodcentered{} Leis et al.\ 2015 and 2025}
 \begin{canvas}
   % callback to the hook
   \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (0,5.75) {Our example: same answer, 2 movies};
@@ -682,7 +780,7 @@
   % answers
   \foreach \y/\qq/\ans in {5.75/{Why can two plans for the same SQL query differ so much in speed?}/{Join size estimates are often far off, increasingly so as joins accumulate, so plans that look cheap are not. The cost model and plan space matter too, but less.},
       3.25/{Why did the paper become influential?}/{It put numbers to what experts had long suspected, and drove ten years of research.},
-      1.3/{Our DuckDB test}/{\todo{after the run}}} {
+      1.3/{Our DuckDB test}/{DuckDB repeats our 20× error, but its run-time filters make bad join orders much cheaper.}} {
     \node[plain, anchor=base west, font=\scriptsize\itshape, text=muted] at (6.0,\y) {\qq};
     \node[plain, anchor=north west, font=\small, text width=8.4cm, align=left] at (6.0,{\y-0.2}) {\ans};
   }

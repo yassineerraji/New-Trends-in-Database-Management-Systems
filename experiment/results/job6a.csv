@@ -1,0 +1,39 @@
+plan,order,runtime_filters,true_join_rows,executed_join_rows,median_ms,min_ms,max_ms
+DuckDB,k mk t ci n,on,1255,1255,222.6,214.1,229.2
+ci mk k n t,ci mk k n t,on,215766731,1212,316.3,312.7,361.1
+ci mk k t n,ci mk k t n,on,215767949,1212,314.7,312.2,319.7
+ci mk n k t,ci mk n k t,on,215775555,2400,319.4,313.5,343.2
+ci mk n t k,ci mk n t k,on,215776743,3588,325.0,312.4,346.4
+ci mk t k n,ci mk t k n,on,233044888,2400,314.9,313.4,318.7
+ci mk t n k,ci mk t n k,on,233044858,3588,313.1,308.6,315.5
+ci n mk k t,ci n mk k t,on,10564,1267,315.9,310.5,359.9
+ci n mk t k,ci n mk t k,on,11752,2455,316.2,313.1,324.7
+ci n t mk k,ci n t mk k,on,1747,1322,315.2,312.3,319.4
+ci t mk k n,ci t mk k n,on,23214641,1267,317.3,308.9,323.5
+ci t mk n k,ci t mk n k,on,23214611,2455,316.4,311.9,358.0
+ci t n mk k,ci t n mk k,on,5936491,1322,317.0,312.9,325.4
+k mk ci n t,k mk ci n t,on,1268,32,231.4,225.5,249.8
+k mk ci t n,k mk ci t n,on,2486,32,230.0,227.3,272.4
+k mk t ci n,k mk t ci n,on,1255,34,231.8,229.1,237.7
+mk t ci k n,mk t ci k n,on,17578945,29,229.5,225.6,245.7
+mk t ci n k,mk t ci n k,on,17578915,29,230.6,222.9,234.9
+mk t k ci n,mk t k ci n,on,300775,34,230.6,227.4,235.5
+DuckDB,k mk t ci n,off,1255,1255,318.9,315.3,355.3
+ci mk k n t,ci mk k n t,off,215766731,215766731,2005.4,1992.7,2038.4
+ci mk k t n,ci mk k t n,off,215767949,215767949,1986.8,1976.3,2017.6
+ci mk n k t,ci mk n k t,off,215775555,215775555,2065.9,2045.7,2088.9
+ci mk n t k,ci mk n t k,off,215776743,215776743,2067.1,2048.2,2100.5
+ci mk t k n,ci mk t k n,off,233044888,233044888,2984.6,2964.8,3005.9
+ci mk t n k,ci mk t n k,off,233044858,233044858,2937.0,2916.6,2955.3
+ci n mk k t,ci n mk k t,off,10564,10564,401.0,391.7,408.2
+ci n mk t k,ci n mk t k,off,11752,11752,399.3,387.6,411.7
+ci n t mk k,ci n t mk k,off,1747,1747,407.7,392.0,438.6
+ci t mk k n,ci t mk k n,off,23214641,23214632,924.8,907.6,946.8
+ci t mk n k,ci t mk n k,off,23214611,23214602,914.6,905.3,930.5
+ci t n mk k,ci t n mk k,off,5936491,5936482,709.6,702.7,721.5
+k mk ci n t,k mk ci n t,off,1268,1268,326.1,319.0,334.8
+k mk ci t n,k mk ci t n,off,2486,2486,327.3,318.7,389.1
+k mk t ci n,k mk t ci n,off,1255,1255,326.0,319.1,333.6
+mk t ci k n,mk t ci k n,off,17578945,17578945,540.2,538.9,550.9
+mk t ci n k,mk t ci n k,off,17578915,17578915,534.4,529.5,558.9
+mk t k ci n,mk t k ci n,off,300775,300775,345.8,338.7,380.2
