@@ -63,7 +63,7 @@
   \node[font=\scriptsize, align=center, text=muted] at (7.2,3.3)
     {same answer\\[2pt]{\color{ink}\normalsize\bfseries 2 movies}};
   \node[font=\scriptsize, text=muted] at (7.2,0.12)
-    {At real scale, on one JOB query: 371× between DuckDB's slowest and fastest join order.};
+    {At real scale, random join orders of one JOB query differ by up to 371× in DuckDB 0.9.2.};
 \end{canvas}
 \end{frame}
 
@@ -646,11 +646,40 @@
 \end{canvas}
 \end{frame}
 
+% ---------------------------------------------------------------- the benchmark spread
+% JOB as the root of a small tree. Left: work that was tested on it. Right: benchmarks built from it.
+% Every card is checked in the paper it names (sources/).
+\begin{frame}[t]{Much of the paper's impact came through its benchmark}
+\source{Leis et al.\ 2025 \textperiodcentered{} Marcus et al.\ 2019 \textperiodcentered{} Zhao et al.\ 2025 \textperiodcentered{} DuckDB repository \textperiodcentered{} Kipf et al.\ 2019 \textperiodcentered{} Negi et al.\ 2021 \textperiodcentered{} Wehrstein et al.\ 2025}
+\begin{canvas}
+  \node[draw=ink, line width=0.9pt, rounded corners=3pt, fill=white, font=\small\bfseries,
+        inner xsep=8pt, inner ysep=4pt] (job) at (7.2,5.62) {Join Order Benchmark \textperiodcentered{} 2015};
+  \draw[context, line width=0.8pt] (job.south) -- (7.2,5.05);
+  \draw[context, line width=0.8pt] (0.3,1.45) -- (0.3,5.05) -- (7.5,5.05) -- (7.5,1.45);
+  \node[plain, anchor=west, font=\small\bfseries] at (0.6,4.68) {Others tested their ideas on it};
+  \node[plain, anchor=west, font=\small\bfseries] at (7.8,4.68) {Others built new benchmarks from it};
+  % one card: x of the spine / y / name / year / what it is
+  \foreach \sx/\y/\nm/\yr/\tx in {
+      0.3/3.85/Neo/2019/{a learned optimizer, tested on JOB},
+      0.3/2.65/Robust Predicate Transfer/2025/{robust joins in DuckDB, tested on JOB},
+      0.3/1.45/DuckDB//{JOB is part of its benchmark suite},
+      7.5/3.85/JOB-light/2019/{70 of the 113 queries, made simpler},
+      7.5/2.65/CEB/2021/{13,000 generated queries on IMDb},
+      7.5/1.45/JOB-Complex/2025/{30 harder queries on the same data}} {
+    \draw[context, line width=0.8pt] (\sx,\y) -- (\sx+0.45,\y);
+    \node[box, anchor=west, minimum height=0.98cm, text width=5.85cm, align=left, inner xsep=0.15cm]
+      at (\sx+0.45,\y) {{\small\bfseries \nm}\hspace{0.45em}{\scriptsize\color{muted}\yr}\\[1pt]{\scriptsize \tx}};
+  }
+  \node[plain, font=\scriptsize, text=muted] at (7.2,0.4)
+    {\textit{“Much of the impact of our paper stems from the wide adoption of the Join Order Benchmark.”}\enspace Leis et al.\ 2025};
+\end{canvas}
+\end{frame}
+
 % ---------------------------------------------------------------- what followed
 % The two answers to the title question, side by side. Each column is a small vertical timeline:
 % a dot per work, then its year, its name and what it does.
 \begin{frame}[t]{Should we improve estimates or rely on them less?}
-\source{Leis et al.\ 2025, Sec.\ 3--5 \textperiodcentered{} Zhao et al.\ 2025, Table 1 \textperiodcentered{} DuckDB repository, benchmark/imdb}
+\source{Leis et al.\ 2025, Sec.\ 3--5 \textperiodcentered{} Zhao et al.\ 2025, Table 1}
 \begin{canvas}
   % headers
   \node[plain, anchor=base west, font=\normalsize\bfseries] at (0,5.65) {Improve the estimates};
@@ -671,7 +700,7 @@
   \draw[context, line width=0.8pt] (7.72,4.4) -- (7.72,2.1);
   \foreach \y/\yr/\nm/\tx in {4.3/2024/POLAR/adaptive join ordering at run time,
       3.15/2024/Predicate Transfer/filter tables before joining,
-      2.0/2025/Robust Predicate Transfer/{DuckDB's worst case on JOB: {\color{ink}\bfseries 371× → 1.6×}}} {
+      2.0/2025/Robust Predicate Transfer/{DuckDB 0.9.2, worst JOB query: {\color{ink}\bfseries 371× → 1.6×}}} {
     \fill[ink] (7.72,\y+0.1) circle (0.09);
     \node[plain, anchor=base west, font=\small, text=muted] at (8.05,\y) {\yr};
     \node[plain, anchor=base west, font=\small\bfseries] at (9.05,\y) {\nm};
@@ -679,7 +708,7 @@
   }
   % systems and products
   \node[plain, anchor=base west, font=\scriptsize] at (0,0.45)
-    {\textbf{Systems:} JOB is part of DuckDB's benchmark suite. We found no product change we can attribute to the paper.};
+    {\textbf{Systems:} beyond benchmark suites, we found no product change we can attribute to the paper.};
 \end{canvas}
 \end{frame}
 

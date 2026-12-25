@@ -15,16 +15,18 @@ Labels: **[read]** we read it ourselves. **[via retro]** only known from the ret
 - It gave evidence for what industry already saw. Lohman (IBM, 2014): the cost model introduces errors "of at most 30%", the cardinality model "of many orders of magnitude".
 - JOB made the problem measurable, and was easy to adopt: only inner joins on integer keys, manageable size.
 - It became the standard target of the "learned optimizer" wave. This is our reading, consistent with the retrospective linking citation growth to learned approaches.
+- The authors: "Much of the impact of our paper stems from the wide adoption of the Join Order Benchmark" (retrospective, Sec. 2) [read]. Evidence we checked ourselves: Neo is evaluated on JOB, JOB-light (MSCN) and JOB-Complex are cut from it, CEB generates queries on its IMDb data, DuckDB keeps it in its benchmark suite.
 
 ## What followed
 
 | Direction | Representative work | Status |
 |---|---|---|
 | Extended version | Leis et al., VLDB Journal 2018: disk experiments, corrected plan-space numbers | read |
-| Learned cardinality estimation | MSCN and the JOB-light variant (Kipf et al., CIDR 2019) | via retro |
+| Learned cardinality estimation | MSCN and the JOB-light variant (Kipf et al., CIDR 2019) | read |
 | Learned optimizers | Bao (Marcus et al., SIGMOD 2021) | via retro |
 | Critical evaluation of learned estimators | Wang et al., "Are We Ready for Learned Cardinality Estimation?" (PVLDB 2021) | via retro |
-| New, harder benchmarks | CEB (Negi et al., PVLDB 2021), SQLStorm (Schmidt et al., PVLDB 2025) | via retro |
+| New, harder benchmarks | CEB (Negi et al., PVLDB 2021, read), JOB-Complex (Wehrstein et al., AIDB 2025, read), SQLStorm (Schmidt et al., PVLDB 2025, via retro) | mixed |
+| Learned optimizers tested on JOB | Neo (Marcus et al., PVLDB 2019) | read |
 | Industry study | Lee et al. on SQL Server (PVLDB 2023): misestimates hurt more when more indexes exist | via retro |
 | Runtime adaptivity | POLAR (Justen et al., PVLDB 2024) | via retro |
 | Making join order matter less | Predicate Transfer (Yang et al., CIDR 2024), Robust Predicate Transfer (Zhao et al., SIGMOD 2025) | RPT read |

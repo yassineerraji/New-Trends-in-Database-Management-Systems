@@ -57,6 +57,8 @@
 \usepackage{caption}
 \captionsetup{labelsep=period, font={small,rm}, labelfont=sc, skip=8pt}
 \usepackage{booktabs, tabularx, array}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
 \setlength{\parindent}{1.2em}
 \setlength{\parskip}{0pt}
 \linespread{1.04}
@@ -98,7 +100,7 @@ It can compute the answer in many ways, and they do not cost the same.
 On a small database we built, the plan a textbook optimizer chooses produces almost ten times more intermediate rows than the best plan.
 Both return the same two movies.
 Why can two plans for the same query differ so much?
-This is the question behind the paper we studied, and Leis et al.\ (2015) answered it with measurements.\footnote{Section, figure and page numbers without a year refer to this 2015 paper.}
+This is the question behind the paper we studied, and Leis et al.\ (PVLDB 2015) answered it with measurements.\footnote{Section, figure and page numbers without a year refer to this 2015 paper.}
 The optimizer's size estimates are often far off, and these errors usually explain the slow plans.
 We explain this finding on our own example, weigh the evidence, test it on DuckDB in 2026, and follow what came after.
 
@@ -118,9 +120,9 @@ Real data often break the second one.
 In the paper's own example, actors born in Paris play in French movies far more often than chance would predict (Sec.~4.4), and no statistic on a single column can see it.
 
 Yet in 2015 the field looked settled.
-The authors later wrote that one “might have (incorrectly) inferred” that query optimization was a solved problem (Leis et al., 2025).
+The authors later wrote that one “might have (incorrectly) inferred” that query optimization was a solved problem (Leis et al., PVLDB 2025).
 People who built optimizers knew better.
-Guy Lohman of IBM wrote in 2014 that the cost model introduces errors “of at most 30\%”, while the cardinality model “can quite easily introduce errors of many orders of magnitude” (quoted in Leis et al., 2025).
+Guy Lohman of IBM wrote on the ACM SIGMOD Blog in 2014 that the cost model introduces errors “of at most 30\%”, while the cardinality model “can quite easily introduce errors of many orders of magnitude” (quoted in Leis et al., 2025).
 What was missing was evidence.
 Standard benchmarks such as TPC-H generate uniform and independent data, exactly what estimators assume, so their errors stayed hidden.
 The paper set out to measure, on real data, how good each part of the optimizer is, and which part is to blame when a plan is slow.
@@ -158,7 +160,7 @@ Trouble starts where the two filters meet, in the join of director and movie.
 Paris-born directors made 2\% of the movies, and 5\% of the movies are French.
 Independence multiplies the two and predicts 0.1\%, a single movie.
 The truth is 20.
-The paper measures such errors with the q-error, $\max(\hat c / c,\ c / \hat c)$ for an estimate $\hat c$ of a true size $c$ (Moerkotte et al., 2009), so here it is 20.
+The paper measures such errors with the q-error, $\max(\hat c / c,\ c / \hat c)$ for an estimate $\hat c$ of a true size $c$ (Moerkotte et al., PVLDB 2009), so here it is 20.
 Every larger result built on this join inherits the factor, and the results without it stay exact.
 
 \begin{figure}[t]
@@ -225,7 +227,7 @@ Do the cost model and plan space matter as much?
   & 2015, p.~212, and 2018, Table 4 \\
 \bottomrule
 \end{tabularx}
-\caption{The paper's three findings. Plan-space numbers are the values corrected in the 2018 journal version.}
+\caption{The paper's three findings. Plan-space numbers are the values corrected in the 2018 journal version (Leis et al., VLDB Journal 2018).}
 \end{table}
 
 We find the central claim convincing.
@@ -314,10 +316,10 @@ sorted by its runtime with filters off. On the right, the slowest order divided 
 The estimation problem is still there in 2026, but its price depends on the engine.
 In our reading, DuckDB's run-time filters apply a simple form of the idea behind predicate transfer (Section~4), and they make execution care much less about a bad order.
 We tested one engine, one machine and two queries.
-Zhao et al.\ (2025) measured a similar ratio for an older DuckDB (0.9.2), over random left-deep orders of all JOB queries, and found 30.4 on average and 371 at worst, so our 1.4 for one query does not contradict them.
+Zhao et al.\ (SIGMOD 2025) measured a similar ratio for an older DuckDB (0.9.2), over random left-deep orders of all JOB queries, and found 30.4 on average and 371 at worst, so our 1.4 for one query does not contradict them.
 Forcing an order also has a cost of its own.
 DuckDB then lacks the estimates it uses to choose the build side of each hash join, and its own order, once forced, ran 4\% slower than its own plan.
-Our scripts and raw results are available on request.
+Our scripts and raw results are public.\footnote{\url{https://github.com/yassineerraji/New-Trends-in-Database-Management-Systems/tree/main/experiment}}
 
 % ================================================================ 4
 \section{Impact}
@@ -329,18 +331,25 @@ It replaced a belief with numbers.
 It confirmed, with evidence, what people such as Lohman saw in industry.
 And JOB gave everyone a shared target that was easy to adopt, with real data, inner joins on integer keys only and a manageable size (Leis et al., 2025, Sec.~2).
 
+The authors trace much of this influence to the benchmark itself (Leis et al., 2025, Sec.~2), and the papers that followed bear them out.
+Some tested new ideas on JOB, such as the learned optimizer Neo (Marcus et al., PVLDB 2019), and DuckDB keeps it in its benchmark suite.
+Others built new benchmarks from it.
+JOB-light keeps 70 of the 113 queries in a simpler form, with at most four joins (Kipf et al., CIDR 2019).
+CEB generates about 13,000 queries on the same IMDb data (Negi et al., PVLDB 2021), and JOB-Complex goes the other way, with 30 harder queries (Wehrstein et al., AIDB 2025).
+We read this as the strongest sign of the paper's influence, stronger than any citation count.
+
 What followed went in two directions.
 The first tries to improve the estimates.
 Learned estimators appeared, such as MSCN (Kipf et al., 2019).
-Critical studies then asked whether they were ready (Wang et al., 2021), and new benchmarks raised the bar, CEB (Negi et al., 2021) and SQLStorm (Schmidt et al., 2025).
+Critical studies then asked whether they were ready (Wang et al., PVLDB 2021), and new benchmarks such as SQLStorm raised the bar (Schmidt et al., PVLDB 2025).
 The second direction makes execution depend less on the estimates.
-POLAR adapts the join order while the query runs (Justen et al., 2024).
-Predicate transfer filters the tables with each other before joining them (Yang et al., 2024).
+POLAR adapts the join order while the query runs (Justen et al., PVLDB 2024).
+Predicate transfer filters the tables with each other before joining them (Yang et al., CIDR 2024).
 Its robust version, built into a research version of DuckDB, cut the worst slowest-to-fastest ratio on JOB from 371 to 1.6 (Zhao et al., 2025, Table~1).
 
 The award committee especially values impact in practice, such as in products.
 Here the evidence is thinner, and we prefer to say so.
-JOB is part of DuckDB's benchmark suite, and the authors note that learned techniques “have yet to see widespread adoption in industry” (Leis et al., 2025, Sec.~4.1).
+Benchmarks aside, the authors note that learned techniques “have yet to see widespread adoption in industry” (Leis et al., 2025, Sec.~4.1).
 We found no product change that we could attribute to the paper itself.
 
 % ================================================================ 5

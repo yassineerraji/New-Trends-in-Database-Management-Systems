@@ -20,12 +20,14 @@ One list for the slides and the report. **[read]** we read it, **[checked]** we 
 
 ## Follow-up work [via retro]
 
-11. A. Kipf et al. 2019. Learned Cardinalities: Estimating Correlated Joins with Deep Learning. *CIDR*. (MSCN, JOB-light)
+11. **[read]** A. Kipf et al. 2019. Learned Cardinalities: Estimating Correlated Joins with Deep Learning. *CIDR*. (MSCN, JOB-light: 70 of the 113 JOB queries, one to four joins) — `sources/Kipf2019_Learned_Cardinalities.pdf` (arXiv:1809.00677)
 12. R. Marcus et al. 2021. Bao: Making Learned Query Optimization Practical. *SIGMOD*, 1275–1288.
 13. X. Wang et al. 2021. Are We Ready For Learned Cardinality Estimation? *PVLDB* 14(9): 1640–1654.
-14. P. Negi et al. 2021. Flow-Loss: Learning Cardinality Estimates That Matter. *PVLDB* 14(11): 2019–2032. (CEB)
+14. **[read]** P. Negi et al. 2021. Flow-Loss: Learning Cardinality Estimates That Matter. *PVLDB* 14(11): 2019–2032. (CEB: about 13K queries on IMDb, over 100× larger than JOB) — `sources/Negi2021_Flow_Loss_CEB.pdf` (arXiv:2101.04964)
 15. K. Lee, A. Dutt, V. R. Narasayya, S. Chaudhuri. 2023. Analyzing the Impact of Cardinality Estimation on Execution Plans in Microsoft SQL Server. *PVLDB* 16(11): 2871–2883.
 16. M. Interlandi. 2024. Running a Query Optimizer Advisor in Production: What we Learned (and What the Model didn't). HPTS 2024.
 17. D. Justen et al. 2024. POLAR: Adaptive and Non-invasive Join Order Selection via Plans of Least Resistance. *PVLDB* 17(6): 1350–1363.
 18. Y. Yang, H. Zhao, X. Yu, P. Koutris. 2024. Predicate Transfer: Efficient Pre-Filtering on Multi-Join Queries. *CIDR*.
 19. T. Schmidt, V. Leis, P. Boncz, T. Neumann. 2025. SQLStorm: Taking Database Benchmarking into the LLM Era. *PVLDB* 18(11).
+20. **[read]** R. Marcus et al. 2019. Neo: A Learned Query Optimizer. *PVLDB* 12(11): 1705–1718. (evaluated on JOB, TPC-H and Corp) — `sources/Marcus2019_Neo.pdf` (arXiv:1904.03711)
+21. **[read]** J. Wehrstein, T. Eckmann, R. Heinrich, C. Binnig. 2025. JOB-Complex: A Challenging Benchmark for Traditional & Learned Query Optimization. VLDB 2025 Workshop AIDB. (30 harder queries on the IMDb data of JOB) — `sources/Wehrstein2025_JOB_Complex.pdf` (arXiv:2507.07471)
