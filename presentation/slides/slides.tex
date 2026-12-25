@@ -414,7 +414,7 @@
     {Same engine for all plans. We compare estimates, not products.};
   % two facts
   \foreach \y/\bignum/\tx in {5.0/{78\% vs 53\%}/{less than 2× slower: best (DBMS A) vs worst (DBMS B) estimates},
-      2.75/{< 4\%}/{more than 2× slower (PostgreSQL), with nested-loop joins off and resizable hash tables}} {
+      2.75/{< 4\%}/{more than 2× slower (PostgreSQL), with non-indexed nested-loop joins off and resizable hash tables}} {
     \node[plain, anchor=base west, font=\LARGE\bfseries] at (10.4,\y) {\bignum};
     \node[plain, anchor=north west, font=\scriptsize, text width=4.0cm, align=left] at (10.4,{\y-0.2}) {\tx};
   }
@@ -517,7 +517,7 @@
 % Values: experiment/results/example.csv and example_estimates.csv.
 % x position of a runtime of t ms in the right panel (0 to 30 ms).
 \newcommand{\tms}[1]{{9.8 + 0.15*(#1)}}
-\begin{frame}[t]{DuckDB makes the same error, picks the same plan, and barely slows down}
+\begin{frame}[t]{Our 20× error misleads DuckDB too, but barely affects runtime}
 \source{Our experiment: DuckDB 2.0.1, our example ×200, 1 thread, median of 10 runs}
 \begin{canvas}
   % ---- left: DuckDB's estimate where the two filters meet (bars to scale: 5 cm = 4,000 rows)
