@@ -57,6 +57,11 @@
   leaf/.style={draw=context, rounded corners=2pt, fill=white, align=center,
                font=\scriptsize, inner sep=2.5pt, minimum height=0.72cm},
   join/.style={circle, draw=#1, line width=1pt, fill=white, minimum size=0.48cm, inner sep=0pt},
+  % Smaller leaf and join, for the trees of the title page.
+  tleaf/.style={draw=context, rounded corners=1.5pt, fill=white, font=\tiny, inner sep=1.5pt,
+                minimum width=0.42cm, minimum height=0.3cm},
+  tjoin/.style={circle, draw=#1, line width=0.9pt, fill=white, minimum size=0.36cm, inner sep=0pt,
+                font=\scriptsize},
   input/.style={draw=context, line width=0.6pt},
   % Edge width grows with the log of the rows a join produces.
   flow/.style={line width={0.5pt + 1.1pt*log10(#1)}},
