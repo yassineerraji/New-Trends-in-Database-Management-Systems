@@ -145,7 +145,9 @@ Our question reads as follows in SQL.
     AND  k.keyword = 'murder'
 \end{verbatim}}
 
-The data are simple on purpose.
+% \looseness=-1 asks TeX to set a paragraph one line shorter if it can (here and in the conclusion).
+% Layout: section 2 ends on page 2, the bonus starts on page 4, Impact on page 5, all on 5 pages.
+\looseness=-1 The data are simple on purpose.
 100 directors were born in 50 cities, two per city, so two of them in Paris.
 1,000 movies come from 20 countries, 50 each, and every director made ten.
 Each movie carries 50 of 500 keywords, and every keyword sits on exactly 100 movies.
@@ -209,6 +211,7 @@ All plans therefore ran on the same engine, on one core and in memory, and only 
 Table~1 gathers the three main results.
 
 \begin{table}[h]
+\vspace{1.2em}% more air above the table and below its caption
 \centering
 \small
 \renewcommand{\arraystretch}{1.25}
@@ -228,6 +231,7 @@ Do the cost model and plan space matter as much?
 \bottomrule
 \end{tabularx}
 \caption{The paper's three findings. Plan-space numbers are the values corrected in the 2018 journal version (Leis et al., VLDB Journal 2018).}
+\vspace{0.6em}
 \end{table}
 
 We find the central claim convincing.
@@ -245,6 +249,7 @@ Finally, the three components interact and errors can cancel out, so their effec
 Our verdict is that the direction of the result is solid, and that its size belongs to the setting.
 
 % ================================================================ bonus
+\newpage
 \bonussection{Bonus experiment}
 
 Does a modern engine still fall into the trap?
@@ -271,7 +276,8 @@ DuckDB's estimates for this query were off by up to a factor of 7, yet no forced
 
 % x position of the i-th order and y position of a runtime of s seconds (log scale, 0.2 to 3 s).
 \newcommand{\ys}[1]{{0.35 + 2.3*log10((#1)/0.2)}}
-\begin{figure}[t]
+\begin{figure}[h]
+\vspace{1.3em}% same air as around Table 1
 \centering\sffamily
 \begin{tikzpicture}[x=1cm, y=1cm]
   \foreach \s/\st in {0.2/0.2, 0.5/0.5, 1/1, 2/2} {
@@ -311,6 +317,7 @@ DuckDB's estimates for this query were off by up to a factor of 7, yet no forced
 \end{tikzpicture}
 \caption{JOB query 6a on DuckDB 2.0.1 (one thread, median of 10 runs, log scale). Each column is one left-deep join order,
 sorted by its runtime with filters off. On the right, the slowest order divided by the fastest.}
+\vspace{0.75em}
 \end{figure}
 
 The estimation problem is still there in 2026, but its price depends on the engine.
@@ -322,6 +329,7 @@ DuckDB then lacks the estimates it uses to choose the build side of each hash jo
 Our scripts and raw results are public.\footnote{\url{https://github.com/yassineerraji/New-Trends-in-Database-Management-Systems/tree/main/experiment}}
 
 % ================================================================ 4
+\newpage
 \section{Impact}
 
 In 2025 the paper received the VLDB Test of Time Award, which goes to the older VLDB paper “that has had the most influence since its publication” (VLDB Endowment).
@@ -331,7 +339,7 @@ It replaced a belief with numbers.
 It confirmed, with evidence, what people such as Lohman saw in industry.
 And JOB gave everyone a shared target that was easy to adopt, with real data, inner joins on integer keys only and a manageable size (Leis et al., 2025, Sec.~2).
 
-The authors trace much of this influence to the benchmark itself (Leis et al., 2025, Sec.~2), and the papers that followed bear them out.
+The authors trace much of this influence to the benchmark itself, and later papers bear them out.
 Some tested new ideas on JOB, such as the learned optimizer Neo (Marcus et al., PVLDB 2019), and DuckDB keeps it in its benchmark suite.
 Others built new benchmarks from it.
 JOB-light keeps 70 of the 113 queries in a simpler form, with at most four joins (Kipf et al., CIDR 2019).
@@ -355,7 +363,6 @@ We found no product change that we could attribute to the paper itself.
 % ================================================================ 5
 \section{Critique and outlook}
 
-Ten years on, some limits are clearer.
 JOB is one data set, small by today's standards and too small for distributed systems.
 Its queries use inner joins only, with no grouping, outer joins or subqueries.
 The authors themselves now call JOB reasonable rather than realistic, and note that on SQLStorm optimizers tend to overestimate instead (Leis et al., 2025, Sec.~2).
@@ -371,10 +378,10 @@ We would judge estimators by the plans they cause in the worst case, since one d
 We would repeat the JOB method on a modern engine with run-time filters as a variable, because our small test suggests they change the picture.
 And we would test whether run-time adaptation and better estimates work best together.
 
-So why can two plans for the same query differ so much in speed?
+\looseness=-1 So why can two plans for the same query differ so much in speed?
 Because the optimizer trusts size estimates that real data break, increasingly so as joins accumulate.
 The cost model and the plan space matter too, but less.
-The paper became influential because it put numbers on a problem that practitioners already knew, and because it gave everyone a benchmark to measure progress.
+The paper became influential because it put numbers on a problem practitioners already knew, and gave everyone a benchmark to measure progress.
 Ten years later, the problem is measured, not solved.
 Two directors born in Paris were enough to mislead a textbook optimizer and DuckDB alike.
 In 2026, at least, the mistake has become cheaper.

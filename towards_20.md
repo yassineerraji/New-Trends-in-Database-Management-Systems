@@ -7,7 +7,7 @@ The items are ranked by gain per hour. Tick them as we go.
 ## 1. Fix first (about 30 minutes)
 
 - [ ] **Slide 26, the Robust Predicate Transfer card.** It says "robust joins in DuckDB". The handout itself says this method "is still research, not a standard feature of production engines", and the professor wrote that sentence. Change it to "robust joins in a research DuckDB fork". The report already says it correctly.
-- [ ] **Slide 29, add our own critique.** Most limits on that slide come from the authors themselves. Add the one our experiment found. In a modern engine with run-time filters, a bad join order costs far less (from 9.2× down to 1.4× on JOB 6a). Add one matching sentence to Section 5 of the report, and keep it within 5 pages.
+- [ ] **Slide 29, add our own critique.** Most limits on that slide come from the authors themselves. Add the one our experiment found. In a modern engine with run-time filters, a bad join order costs far less (from 9.2× down to 1.4× on JOB 6a). Add one matching sentence to Section 5 of the report. Page 5 is now full, so cut as many words elsewhere on that page, or the layout breaks.
 - [ ] **Push the latest changes to GitHub.** The report links to the repository, so it must show the final state. The first names on the slides are not pushed yet.
 
 ## 2. Link our work to the course (about 30 minutes)
