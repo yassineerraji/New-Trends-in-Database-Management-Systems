@@ -115,7 +115,7 @@ The cheapest plan wins.
 
 The estimates are the fragile part.
 Systems keep statistics per column, such as histograms and distinct counts, and combine them with three assumptions.
-Values are spread uniformly, predicates are independent, and join keys always find a match (Sec.~2.3).
+Values are spread uniformly, predicates are independent, and every join key from the smaller domain finds a match in the larger one (Sec.~2.3).
 Real data often break the second one.
 In the paper's own example, actors born in Paris play in French movies far more often than chance would predict (Sec.~4.4), and no statistic on a single column can see it.
 
@@ -188,7 +188,7 @@ With the estimates, the cheapest one joins the Paris-born directors with the Fre
 It looks cheap because one movie means only 50 keyword rows.
 In reality 20 movies bring 1,000.
 With the true sizes, the optimizer would start from the rare keyword instead (T1, 107 rows).
-Same answer, almost ten times the work.
+Same answer, almost ten times the join rows.
 
 Note what went wrong, and what did not.
 The enumeration and the cost function did their job, since they ranked the plans correctly for the sizes they were given.
@@ -265,8 +265,10 @@ DuckDB estimates 199 Paris-directed French movies against 4,000 in truth, the sa
 But T4 barely costs anything.
 With the filters off it is 1.16 times slower than T1 (20.2 against 17.4\,ms), although it produces 9.6 times more join rows.
 With the filters on, all five trees run in 14.5 to 15.3\,ms.
-Every tree must read the 10 million movie\_keyword rows and probe a hash table with each one, and our cost function ignores this shared work.
-The filters then drop most of T4's extra rows, from 204,400 to 4,800.
+Every tree must scan the 10 million movie\_keyword rows, and without the filters each of them also probes a hash table.
+Our cost function ignores this shared work.
+With the filters on, only 400 rows leave T4's scan, and its join rows fall from 204,400 to 4,800.
+Our course's Relational Algebra lecture (slide 26) ranks join trees by the same “total join output”, and warns that it is only “a cost proxy” because “actual costs also depend on scans”.
 
 JOB query 6a joins five tables, few enough to force all 18 left-deep join orders without cross products.
 With the filters off, these orders take from 326 to 2,985\,ms, a factor of 9.2 (Figure~2).
@@ -375,7 +377,7 @@ The authors also name cyclic queries and data lakes with little metadata.
 
 If we continued this work, we would do three things.
 We would judge estimators by the plans they cause in the worst case, since one disaster costs more than many small errors.
-We would repeat the JOB method on a modern engine with run-time filters as a variable, because our small test suggests they change the picture.
+We would rerun all 113 JOB queries with run-time filters on and off, since on query 6a they narrowed the gap between join orders from 9.2× to 1.4×.
 And we would test whether run-time adaptation and better estimates work best together.
 
 \looseness=-1 So why can two plans for the same query differ so much in speed?
@@ -384,7 +386,7 @@ The cost model and the plan space matter too, but less.
 The paper became influential because it put numbers on a problem practitioners already knew, and gave everyone a benchmark to measure progress.
 Ten years later, the problem is measured, not solved.
 Two directors born in Paris were enough to mislead a textbook optimizer and DuckDB alike.
-In 2026, at least, the mistake has become cheaper.
+In our test, the mistake cost DuckDB little.
 \joinmark
 
 \end{document}

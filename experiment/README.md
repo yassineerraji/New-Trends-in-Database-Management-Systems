@@ -65,7 +65,7 @@ Runtimes are medians in ms. "Join rows" = rows produced by all joins of the plan
 - DuckDB makes our error: it estimates 199 rows for director ⋈ movie, the truth is 4,000 (q-error 20.1). The two larger results are also about 20× too low (10,523 vs 200,000, and 20 vs 400).
 - With these estimates it picks T4, the same tree as the textbook optimizer of our worked example.
 - But T4 costs little: with filters off it is 1.16× slower than T1 (20.2 vs 17.4 ms), although it produces 9.6× more join rows. With filters on, all five trees run in 14.5–15.3 ms.
-- Why: every tree reads all 10 M movie_keyword rows and probes a hash table with each of them. With filters off, the hash joins take more than half of the time even in T1. Our cost measure counts only the rows the joins produce, so it misses this shared work. With filters on, DuckDB also drops most movie_keyword rows during the scan: T4 produces 4,800 join rows instead of 204,400.
+- Why: every tree scans all 10 M movie_keyword rows. With filters off, each of them then probes a hash table, and the hash joins take more than half of the time even in T1. With filters on, the scan already drops all but a few of them (400 remain in T4, 1,000 in T1), and the scan takes most of the time. Our cost measure counts only the rows the joins produce, so it misses this shared work. With filters on, DuckDB also drops most movie_keyword rows during the scan: T4 produces 4,800 join rows instead of 204,400.
 
 **Part B: JOB 6a** (`results/job6a.csv`, `results/job6a_estimates.csv`)
 

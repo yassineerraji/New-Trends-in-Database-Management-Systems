@@ -112,7 +112,7 @@
   \node[plain, anchor=west, font=\large] at (4.6,2.9) {$\mathrm{sel}(p_1 \wedge p_2) \;\approx\; \mathrm{sel}(p_1) \cdot \mathrm{sel}(p_2)$};
   % Inclusion
   \node[plain, anchor=base west, font=\small\bfseries] at (0,1.45) {Inclusion};
-  \node[plain, anchor=base west, font=\scriptsize, text=muted] at (0,1.05) {every key finds a partner};
+  \node[plain, anchor=north west, font=\scriptsize, text=muted, align=left] at (0,1.25) {keys of the smaller domain\\find a match};
   \node[plain, anchor=west, font=\large] at (4.6,1.3)
     {$|R \bowtie_{x=y} S| \;\approx\; \dfrac{|R| \cdot |S|}{\max\{\mathrm{dom}(x),\, \mathrm{dom}(y)\}}$};
   \node[plain, anchor=base west, font=\scriptsize, text=muted] at (0,0.15)
@@ -268,12 +268,13 @@
     {The \mbox{“total join output”} of lecture~2: the rows produced by the joins of $T$, in the spirit of the paper's $C_{\mathrm{mm}}$.};
   \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (7.0,3.55) {All 5 join trees};
   \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (11.0,3.55) {Estimated cost};
-  \foreach \y/\tree/\val/\vt/\col in {3.1/{((\Rd\bowtie\Rm)\bowtie\Rmk)\bowtie\Rk}/51.1/51.1/estimate,
-      2.6/{(\Rd\bowtie\Rm)\bowtie(\Rmk\bowtie\Rk)}/101.1/101.1/context,
-      2.1/{\Rd\bowtie(\Rm\bowtie(\Rmk\bowtie\Rk))}/105.1/105.1/context,
-      1.6/{\Rd\bowtie((\Rm\bowtie\Rmk)\bowtie\Rk)}/2505.1/{2,505.1}/context,
-      1.1/{(\Rd\bowtie(\Rm\bowtie\Rmk))\bowtie\Rk}/2550.1/{2,550.1}/context} {
-    \node[plain, anchor=west, font=\scriptsize] at (7.0,\y) {$\tree$};
+  \foreach \y/\name/\tree/\val/\vt/\col in {3.1/T4/{((\Rd\bowtie\Rm)\bowtie\Rmk)\bowtie\Rk}/51.1/51.1/estimate,
+      2.6/T3/{(\Rd\bowtie\Rm)\bowtie(\Rmk\bowtie\Rk)}/101.1/101.1/context,
+      2.1/T1/{\Rd\bowtie(\Rm\bowtie(\Rmk\bowtie\Rk))}/105.1/105.1/context,
+      1.6/T2/{\Rd\bowtie((\Rm\bowtie\Rmk)\bowtie\Rk)}/2505.1/{2,505.1}/context,
+      1.1/T5/{(\Rd\bowtie(\Rm\bowtie\Rmk))\bowtie\Rk}/2550.1/{2,550.1}/context} {
+    \node[plain, anchor=west, font=\scriptsize, text=muted] at (7.0,\y) {\name};
+    \node[plain, anchor=west, font=\scriptsize] at (7.5,\y) {$\tree$};
     \fill[\col] (11.0,\y-0.12) rectangle ({11.0 + 2.1*\val/2550.1},\y+0.12);
     \node[plain, anchor=west, font=\scriptsize] at ({11.1 + 2.1*\val/2550.1},\y) {\vt};
   }
@@ -286,9 +287,9 @@
 \source{Our worked example \textperiodcentered{} the method of Leis et al.\ 2015, Sec.\ 4.1}
 \begin{canvas}
   \fill[estimate] (0.1,5.95) circle (0.1);
-  \node[plain, anchor=west, font=\small] at (0.35,5.95) {chosen with estimated sizes};
+  \node[plain, anchor=west, font=\small] at (0.35,5.95) {T4, chosen with estimated sizes};
   \fill[truth] (7.95,5.95) circle (0.1);
-  \node[plain, anchor=west, font=\small] at (8.2,5.95) {chosen with true sizes};
+  \node[plain, anchor=west, font=\small] at (8.2,5.95) {T1, chosen with true sizes};
   \begin{scope}[shift={(0.55,1.55)}]
     \chosentree{estimate}{\textbf{20}}{\textbf{1,000}}{\textbf{2}}{20}{1000}
   \end{scope}
@@ -566,8 +567,8 @@
   % why so little
   \fill[tint, rounded corners=3pt] (0,0.15) rectangle (14.4,1.15);
   \node[plain, anchor=west, font=\small, text width=13.8cm, align=left] at (0.3,0.65)
-    {\textbf{Why so little?} Every tree reads all 10 M movie\_keyword rows and probes a hash table with them.
-     Run-time filters also cut T4's join rows from 204,400 to 4,800.};
+    {\textbf{Why so little?} Every tree scans all 10 M movie\_keyword rows. Without filters, each of them
+     then probes a hash table. With filters, only 400 leave T4's scan.};
 \end{canvas}
 \end{frame}
 
@@ -665,7 +666,7 @@
   % one card: x of the spine / y / name / year / what it is
   \foreach \sx/\y/\nm/\yr/\tx in {
       0.3/3.85/Neo/2019/{a learned optimizer, tested on JOB},
-      0.3/2.65/Robust Predicate Transfer/2025/{robust joins in DuckDB, tested on JOB},
+      0.3/2.65/Robust Predicate Transfer/2025/{in a research version of DuckDB},
       0.3/1.45/DuckDB//{JOB is part of its benchmark suite},
       7.5/3.85/JOB-light/2019/{70 of the 113 queries, made simpler},
       7.5/2.65/CEB/2021/{13,000 generated queries on IMDb},
@@ -733,7 +734,7 @@
         Cyclic queries,
         Data lakes with little metadata},
       10.05/3.9cm/→/What we would do next/{Judge estimators by their worst plans,
-        Repeat the JOB method on a modern engine,
+        Run-time filters cut 6a's gap from 9.2× to 1.4×. Does that hold for all 113 queries?,
         Adapt plans at run time{,} and improve the estimates}} {
     \node[circle, draw=ink, line width=0.8pt, minimum size=0.5cm, inner sep=0pt, font=\small\bfseries] at (\x+0.25,5.6) {\sign};
     \node[plain, anchor=west, font=\small\bfseries] at (\x+0.7,5.6) {\head};
