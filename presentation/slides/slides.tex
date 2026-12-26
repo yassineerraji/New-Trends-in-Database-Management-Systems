@@ -37,7 +37,11 @@
   \node[plain, anchor=base west, font=\small\bfseries] at (0.8,1.45)
     {Jacopo Fuga \textperiodcentered{} William Peltier \textperiodcentered{} Simon Amar \textperiodcentered{} Yassine Erraji};
   \node[plain, anchor=base west, font=\scriptsize, text=muted] at (0.8,0.95)
-    {BSc AIDAMS, CentraleSupélec × ESSEC \textperiodcentered{} January 2027};
+    {BSc AIDAMS \textperiodcentered{} January 2027};
+  % The two school logos, from report/logos/, at the same area as in the report.
+  \node[plain, anchor=east] (essec) at (15.2,1.3) {\includegraphics[height=1.1cm]{../../report/logos/essec.pdf}};
+  \node[plain, anchor=east] at ([xshift=-0.6cm]essec.west)
+    {\includegraphics[height=0.85cm]{../../report/logos/centralesupelec.png}};
   \titlemotif
 \end{scope}
 \end{tikzpicture}
@@ -254,14 +258,14 @@
 
 % ---------------------------------------------------------------- the choice
 \begin{frame}[t]{With these estimates, the optimizer picks a plan that looks cheap}
-\source{Our worked example \textperiodcentered{} $C_{\mathrm{mm}}$: Leis et al.\ 2015, Sec.\ 5.4}
+\source{Our worked example \textperiodcentered{} Lecture 2, slide 26 \textperiodcentered{} $C_{\mathrm{mm}}$: Leis et al.\ 2015, Sec.\ 5.4}
 \begin{canvas}
   \begin{scope}[shift={(0.55,1.2)}] \chosentree{estimate}{est. 1}{est. 50}{est. 0.1}{1}{50} \end{scope}
   % the cost model
   \node[plain, anchor=north west, font=\small] at (7.0,6.0)
     {$C_{\mathrm{out}}(T) \;=\; \displaystyle\sum_{j \,\in\, \mathrm{joins}(T)} |j|$};
   \node[plain, anchor=north west, font=\scriptsize, text=muted, text width=7.4cm, align=left] at (7.0,4.8)
-    {The cost of a join tree $T$: the rows produced by its joins, in the spirit of the paper's $C_{\mathrm{mm}}$.};
+    {The \mbox{“total join output”} of lecture~2: the rows produced by the joins of $T$, in the spirit of the paper's $C_{\mathrm{mm}}$.};
   \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (7.0,3.55) {All 5 join trees};
   \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (11.0,3.55) {Estimated cost};
   \foreach \y/\tree/\val/\vt/\col in {3.1/{((\Rd\bowtie\Rm)\bowtie\Rmk)\bowtie\Rk}/51.1/51.1/estimate,
