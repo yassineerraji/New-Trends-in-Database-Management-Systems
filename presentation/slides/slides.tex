@@ -20,6 +20,12 @@
 \newcommand{\sql}[1]{\texttt{#1}}
 \newcommand{\q}{\textquotesingle}
 \newcommand{\todo}[1]{{\color{muted}\itshape [#1]}}
+% The two school logos, bottom right of the title and thank-you slides.
+% From report/logos/, at the same area as in the report.
+\newcommand{\schoollogos}{%
+  \node[plain, anchor=east] (essec) at (15.2,1.3) {\includegraphics[height=1.1cm]{../../report/logos/essec.pdf}};
+  \node[plain, anchor=east] at ([xshift=-0.6cm]essec.west)
+    {\includegraphics[height=0.85cm]{../../report/logos/centralesupelec.png}};}
 
 \begin{document}
 
@@ -38,10 +44,7 @@
     {Jacopo Fuga \textperiodcentered{} William Peltier \textperiodcentered{} Simon Amar \textperiodcentered{} Yassine Erraji};
   \node[plain, anchor=base west, font=\scriptsize, text=muted] at (0.8,0.95)
     {BSc AIDAMS \textperiodcentered{} January 2027};
-  % The two school logos, from report/logos/, at the same area as in the report.
-  \node[plain, anchor=east] (essec) at (15.2,1.3) {\includegraphics[height=1.1cm]{../../report/logos/essec.pdf}};
-  \node[plain, anchor=east] at ([xshift=-0.6cm]essec.west)
-    {\includegraphics[height=0.85cm]{../../report/logos/centralesupelec.png}};
+  \schoollogos
   \titlemotif
 \end{scope}
 \end{tikzpicture}
@@ -123,7 +126,7 @@
 % ---------------------------------------------------------------- why the paper
 \begin{frame}[t]{The paper claims the first end-to-end study on real data}
 \source{Lohman 2014, quoted in Leis et al.\ 2025 \textperiodcentered{} Leis et al.\ 2015, p.\ 204}
-\begin{canvas}
+\begin{canvas}[0.8]
   \node[plain, anchor=north west, font=\fontsize{54}{54}\selectfont\bfseries, text=context] at (-0.05,6.2) {“};
   \node[plain, anchor=north west, font=\normalsize, text width=5.8cm, align=left] (lohman) at (0.8,5.75)
     {In my experience, the cost model may introduce errors of at most 30\% for a given cardinality,
@@ -149,7 +152,7 @@
 % ---------------------------------------------------------------- our data
 \begin{frame}[t]{Our data hides a correlation that per-table statistics cannot see}
 \source{Our worked example, a variant of Leis et al.\ 2015, Sec.\ 4.4}
-\begin{canvas}
+\begin{canvas}[0.25]
   % The query
   \fill[tint, rounded corners=3pt] (0,1.95) rectangle (5.9,5.95);
   \node[plain, anchor=north west, font=\scriptsize\ttfamily, align=left] at (0.3,5.65) {%
@@ -259,7 +262,7 @@
 % ---------------------------------------------------------------- the choice
 \begin{frame}[t]{With these estimates, the optimizer picks a plan that looks cheap}
 \source{Our worked example \textperiodcentered{} Lecture 2, slide 26 \textperiodcentered{} $C_{\mathrm{mm}}$: Leis et al.\ 2015, Sec.\ 5.4}
-\begin{canvas}
+\begin{canvas}[0.3]
   \begin{scope}[shift={(0.55,1.2)}] \chosentree{estimate}{est. 1}{est. 50}{est. 0.1}{1}{50} \end{scope}
   % the cost model
   \node[plain, anchor=north west, font=\small] at (7.0,6.0)
@@ -285,7 +288,7 @@
 % ---------------------------------------------------------------- the better plan
 \begin{frame}[t]{Better estimates lead to a much more efficient join order}
 \source{Our worked example \textperiodcentered{} the method of Leis et al.\ 2015, Sec.\ 4.1}
-\begin{canvas}
+\begin{canvas}[0.3]
   \fill[estimate] (0.1,5.95) circle (0.1);
   \node[plain, anchor=west, font=\small] at (0.35,5.95) {T4, chosen with estimated sizes};
   \fill[truth] (7.95,5.95) circle (0.1);
@@ -314,7 +317,7 @@
 % ---------------------------------------------------------------- the benchmark
 \begin{frame}[t]{To see the problem, we need real, correlated data}
 \source{Leis et al.\ 2015, Sec.\ 2.1--2.2 \textperiodcentered{} figure: Leis et al.\ 2015, Fig.\ 4 (original)}
-\begin{canvas}
+\begin{canvas}[0.2]
   \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (0,5.75) {The Join Order Benchmark (JOB)};
   \node[plain, anchor=base west, font=\LARGE\bfseries] at (0,4.7) {113};
   \node[plain, anchor=base west, font=\small] at (1.85,4.7) {queries};
@@ -359,7 +362,7 @@
 % ---------------------------------------------------------------- finding 1
 \begin{frame}[t]{Finding 1: estimates break down as joins add up}
 \source{Leis et al.\ 2015, Table 1, p.\ 207 and p.\ 208}
-\begin{canvas}
+\begin{canvas}[0.3]
   \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (0,5.75)
     {Share of join estimates that are off by 10× or more ($q \ge 10$)};
   \fill[estimate] (0,5.15) rectangle (0.22,5.37);
@@ -392,7 +395,7 @@
 % ---------------------------------------------------------------- finding 2
 \begin{frame}[t]{Finding 2: bad estimates usually cause the slow plans}
 \source{Leis et al.\ 2015, table on p.\ 209 (categories merged) and Fig.\ 6c}
-\begin{canvas}
+\begin{canvas}[0.35]
   \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (0,5.75)
     {Slowdown $t_{\mathrm{est}}/t_{\mathrm{true}}$, \% of the 113 queries};
   % legend
@@ -431,7 +434,7 @@
 \newcommand{\px}[1]{{9.6 + 1.1*log10(#1)}}
 \begin{frame}[t]{Finding 3: cost model and enumeration matter, but less}
 \source{Leis et al.\ 2015, p.\ 212 \textperiodcentered{} Leis et al.\ 2018, Tables 3 and 4}
-\begin{canvas}
+\begin{canvas}[0.15]
   % Cost model
   \node[plain, anchor=base west, font=\small\bfseries] at (0,5.7) {Cost model};
   \node[plain, anchor=north west, font=\scriptsize, text=muted, text width=6.2cm, align=left] at (0,5.45)
@@ -685,7 +688,7 @@
 % a dot per work, then its year, its name and what it does.
 \begin{frame}[t]{Should we improve estimates or rely on them less?}
 \source{Leis et al.\ 2025, Sec.\ 3--5 \textperiodcentered{} Zhao et al.\ 2025, Table 1}
-\begin{canvas}
+\begin{canvas}[0.15]
   % headers
   \node[plain, anchor=base west, font=\normalsize\bfseries] at (0,5.65) {Improve the estimates};
   \node[plain, anchor=base west, font=\scriptsize, text=muted] at (0,5.25) {learned estimators, and benchmarks that test them};
@@ -725,7 +728,7 @@
 
 \begin{frame}[t]{What remains unsolved ten years later?}
 \source{Leis et al.\ 2025, Sec.\ 2, 4.4 and 5 \textperiodcentered{} Leis et al.\ 2018, Sec.\ 8 \textperiodcentered{} our own proposals}
-\begin{canvas}
+\begin{canvas}[0.25]
   \foreach \x/\w/\sign/\head/\items in {0/4.75cm/−/{Limits, in hindsight}/{One data set{,} too small for distributed systems,
         Inner joins only,
         In memory only: on disk{,} bad plans cost even more},
@@ -786,7 +789,8 @@
   \node[plain, anchor=base west, font=\small\bfseries] at (0.8,1.45)
     {Jacopo Fuga \textperiodcentered{} William Peltier \textperiodcentered{} Simon Amar \textperiodcentered{} Yassine Erraji};
   \node[plain, anchor=base west, font=\scriptsize, text=muted] at (0.8,0.95)
-    {BSc AIDAMS, CentraleSupélec × ESSEC \textperiodcentered{} January 2027};
+    {BSc AIDAMS \textperiodcentered{} January 2027};
+  \schoollogos
   \titlemotif
 \end{scope}
 \end{tikzpicture}

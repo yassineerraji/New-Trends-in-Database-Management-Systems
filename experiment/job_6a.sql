@@ -1,6 +1,8 @@
--- JOB query 6a, copied verbatim from the Join Order Benchmark
+-- JOB query 6a, exactly as in the Join Order Benchmark
 -- (github.com/gregrahn/join-order-benchmark, file 6a.sql).
--- DuckDB's copy (benchmark/imdb_plan_cost/queries/06a.sql) is identical.
+-- DuckDB's copy (benchmark/imdb_plan_cost/queries/06a.sql) is the same.
+-- It asks for Marvel movies made after 2010 with Robert Downey Jr.
+
 SELECT MIN(k.keyword) AS movie_keyword,
        MIN(n.name) AS actor_name,
        MIN(t.title) AS marvel_movie

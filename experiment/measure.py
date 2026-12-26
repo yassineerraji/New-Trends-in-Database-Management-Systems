@@ -9,7 +9,7 @@ import statistics
 import time
 
 WARMUP = 1   # untimed runs first, so that the data is in memory
-RUNS = 10    # timed runs; we report their median, min and max
+RUNS = 10    # timed runs. We report their median, min and max
 
 
 def runtime_ms(con, sql, runs=RUNS):

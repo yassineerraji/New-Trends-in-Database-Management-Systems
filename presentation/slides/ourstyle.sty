@@ -70,9 +70,10 @@
 }
 
 % The drawing area of a content slide: 14.4 cm x 6.1 cm, origin at the bottom left.
-\newenvironment{canvas}
-  {\begin{tikzpicture}[x=1cm, y=1cm]\useasboundingbox (0,0) rectangle (14.4,6.1);}
-  {\end{tikzpicture}}
+% \begin{canvas}[d] moves everything down by d cm, to center a light slide vertically.
+\newenvironment{canvas}[1][0]
+  {\begin{tikzpicture}[x=1cm, y=1cm]\useasboundingbox (0,0) rectangle (14.4,6.1);\begin{scope}[yshift=-#1cm]}
+  {\end{scope}\end{tikzpicture}}
 
 % \itemlist{x}{y}{width}{\list}: short items (\list holds "item, item, ..."), each below the previous one,
 % the first one with its top-left corner at (x, y). Put {,} for a comma inside an item.
