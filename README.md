@@ -6,7 +6,7 @@ By Jacopo Fuga, William Peltier, Simon Amar and Yassine Erraji.
 
 **[Report (PDF)](report/report.pdf)** · **[Slides (PDF)](presentation/slides/slides.pdf)** · **[DuckDB experiment](experiment/)**
 
-![Title slide of our presentation](presentation/title_slide.png)
+[![Title slide of our presentation, links to the full slides](presentation/title_slide.png)](presentation/slides/slides.pdf)
 
 ## In short
 
