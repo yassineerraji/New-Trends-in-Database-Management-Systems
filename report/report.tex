@@ -162,7 +162,7 @@ Trouble starts where the two filters meet, in the join of director and movie.
 Paris-born directors made 2\% of the movies, and 5\% of the movies are French.
 Independence multiplies the two and predicts 0.1\%, a single movie.
 The truth is 20.
-The paper measures such errors with the q-error, $\max(\hat c / c,\ c / \hat c)$ for an estimate $\hat c$ of a true size $c$ (Moerkotte et al., PVLDB 2009), so here it is 20.
+The paper measures such errors with the q-error, $\max(\hat c / c,\ c / \hat c)$ for an estimate $\hat c$ of a true size $c$ (Sec.~3.1), so here it is 20.
 Every larger result built on this join inherits the factor, and the results without it stay exact.
 
 \begin{figure}[t]
@@ -351,11 +351,10 @@ We read this as the strongest sign of the paper's influence, stronger than any c
 What followed went in two directions.
 The first tries to improve the estimates.
 Learned estimators appeared, such as MSCN (Kipf et al., 2019).
-Critical studies then asked whether they were ready (Wang et al., PVLDB 2021), and new benchmarks such as SQLStorm raised the bar (Schmidt et al., PVLDB 2025).
+Independent studies then found them more accurate but costly and hard to predict, and new benchmarks such as SQLStorm raised the bar (Leis et al., 2025, Sec.~4.1 and~5).
 The second direction makes execution depend less on the estimates.
-POLAR adapts the join order while the query runs (Justen et al., PVLDB 2024).
-Predicate transfer filters the tables with each other before joining them (Yang et al., CIDR 2024).
-Its robust version, built into a research version of DuckDB, cut the worst slowest-to-fastest ratio on JOB from 371 to 1.6 (Zhao et al., 2025, Table~1).
+POLAR adapts the join order while the query runs (Leis et al., 2025, Sec.~4.4).
+Predicate transfer filters the tables with each other before joining them, and its robust version, built into a research version of DuckDB, cut the worst slowest-to-fastest ratio on JOB from 371 to 1.6 (Zhao et al., 2025, Table~1).
 
 The award committee especially values impact in practice, such as in products.
 Here the evidence is thinner, and we prefer to say so.
