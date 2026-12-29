@@ -418,7 +418,7 @@
     }
   }
   \node[plain, anchor=base west, font=\scriptsize, text=muted] at (0,0.95)
-    {Same engine for all plans. We compare estimates, not products.};
+    {Same engine for all plans as we only compare the estimates.};
   % two facts
   \foreach \y/\bignum/\tx in {5.0/{78\% vs 53\%}/{less than 2× slower: best (DBMS A) vs worst (DBMS B) estimates},
       2.75/{< 4\%}/{more than 2× slower (PostgreSQL), with non-indexed nested-loop joins off and resizable hash tables}} {
@@ -438,7 +438,7 @@
   \node[plain, anchor=base west, font=\small\bfseries] at (0,5.7) {Cost model};
   \node[plain, anchor=north west, font=\scriptsize, text=muted, text width=6.2cm, align=left] at (0,5.45)
     {Runtime gain vs PostgreSQL's default model (true sizes, geometric mean)};
-  \foreach \y/\tx/\val in {4.05/Tuned for main memory/41, 2.95/{Trivial model, $C_{\mathrm{mm}}$}/34} {
+  \foreach \y/\tx/\val in {3.75/Tuned for main memory/41, 2.4/{Trivial model, $C_{\mathrm{mm}}$}/34} {
     \node[plain, anchor=base west, font=\scriptsize] at (0,\y+0.3) {\tx};
     \fill[muted] (0,\y-0.27) rectangle ({0.1*\val},\y+0.05);
     \node[plain, anchor=west, font=\scriptsize\bfseries] at ({0.1*\val + 0.12},\y-0.11) {\val\,\% faster};
@@ -447,24 +447,24 @@
   \node[plain, anchor=base west, font=\small\bfseries] at (7.6,5.7) {Plan enumeration};
   \node[plain, anchor=north west, font=\scriptsize, text=muted, text width=6.8cm, align=left] at (7.6,5.45)
     {Plan found with estimates ÷ optimal plan (model costs)};
-  \fill[ink] (9.7,4.5) circle (0.07);
-  \node[plain, anchor=west, font=\scriptsize] at (9.85,4.5) {median};
-  \draw[ink, line width=1pt, fill=white] (11.15,4.5) circle (0.08);
-  \node[plain, anchor=west, font=\scriptsize] at (11.3,4.5) {worst query};
+  \fill[ink] (9.7,4.4) circle (0.07);
+  \node[plain, anchor=west, font=\scriptsize] at (9.85,4.4) {median};
+  \draw[ink, line width=1pt, fill=white] (11.15,4.4) circle (0.08);
+  \node[plain, anchor=west, font=\scriptsize] at (11.3,4.4) {worst query};
   \foreach \val/\tx in {1/1, 10/10, 100/100, 1000/{1,000}, 10000/{10,000}} {
-    \draw[black!8] (\px{\val},1.85) -- (\px{\val},4.15);
-    \node[font=\scriptsize, text=muted] at (\px{\val},1.6) {\tx};
+    \draw[black!8] (\px{\val},1.5) -- (\px{\val},4.0);
+    \node[font=\scriptsize, text=muted] at (\px{\val},1.25) {\tx};
   }
-  \draw[context] (\px{1},1.85) -- (\px{10000},1.85);
-  \foreach \y/\search/\med/\mx/\medt/\mxt in {3.8/exhaustive/1.42/35.3/1.42/35.3,
-      3.05/greedy/2.04/136/2.04/136, 2.3/random/2.10/3303/2.10/{3,303}} {
+  \draw[context] (\px{1},1.5) -- (\px{10000},1.5);
+  \foreach \y/\search/\med/\mx/\medt/\mxt in {3.6/exhaustive/1.42/35.3/1.42/35.3,
+      2.75/greedy/2.04/136/2.04/136, 1.9/random/2.10/3303/2.10/{3,303}} {
     \node[plain, anchor=east, font=\scriptsize] at (9.45,\y) {\search};
     \draw[context, line width=1.2pt] (\px{\med},\y) -- (\px{\mx},\y);
     \fill[ink] (\px{\med},\y) circle (0.07);
     \draw[ink, line width=1pt, fill=white] (\px{\mx},\y) circle (0.08);
     \node[font=\scriptsize] at (\px{\mx},\y+0.27) {\mxt};
   }
-  \node[plain, anchor=base west, font=\small] at (0,0.45)
+  \node[plain, anchor=base west, font=\small] at (0,0.2)
     {Both matter, but better estimates would help much more.};
 \end{canvas}
 \end{frame}
@@ -551,6 +551,9 @@
     \node[font=\scriptsize, text=muted] at (\tms{\v},1.55) {\v};
   }
   \draw[context] (\tms{0},1.85) -- (\tms{30},1.85);
+  % DuckDB's choice: a light orange band behind the T4 row, labeled in the row's empty part
+  \fill[estimate!12, rounded corners=3pt] (6.85,2.41) rectangle (14.4,2.89);
+  \node[plain, anchor=west, font=\scriptsize] at (9.85,2.65) {DuckDB's choice};
   % rows: y / tree / rows produced by the joins with filters off (= true rows) / ms with filters on / off / label of off / color
   \foreach \y/\name/\rows/\on/\off/\offt/\c in {4.3/T1/{21,400}/14.54/17.41/17.4/truth,
       3.75/T2/{501,400}/14.99/24.30/24.3/truth,
@@ -564,13 +567,14 @@
     \draw[\c, line width=1.2pt, fill=white] (\tms{\off},\y) circle (0.09);
     \node[plain, anchor=west, font=\scriptsize, xshift=0.17cm] at (\tms{\off},\y) {\offt};
   }
-  \node[plain, anchor=west, font=\tiny, text=muted] at (7.0,2.39) {DuckDB's choice};
   \node[font=\scriptsize] at (\tms{15},4.62) {all ≈ 15};
   % why so little
-  \fill[tint, rounded corners=3pt] (0,0.15) rectangle (14.4,1.15);
-  \node[plain, anchor=west, font=\small, text width=13.8cm, align=left] at (0.3,0.65)
-    {\textbf{Why so little?} Every tree scans all 10 M movie\_keyword rows. Without filters, each of them
-     then probes a hash table. With filters, only 400 leave T4's scan.};
+  % The card fits its three lines.
+  \node[plain, anchor=south west, fill=tint, rounded corners=3pt, inner xsep=0.3cm, inner ysep=0.12cm,
+    font=\small, text width=13.8cm, align=left] at (0,-0.3)
+    {\textbf{Why so little?} Every tree scans all 10 M movie\_keyword rows.\\
+     Without filters, each of them then probes a hash table.\\
+     With filters, only 400 leave T4's scan.};
 \end{canvas}
 \end{frame}
 
@@ -615,10 +619,11 @@
     \node[plain, anchor=base west, font=\LARGE\bfseries] at (11.0,\y) {\big};
     \node[plain, anchor=north west, font=\scriptsize, text width=3.3cm, align=left] at (11.0,{\y-0.2}) {\tx};
   }
-  \fill[tint, rounded corners=3pt] (0,0.15) rectangle (14.4,1.15);
-  \node[plain, anchor=west, font=\small, text width=13.8cm, align=left] at (0.3,0.65)
-    {DuckDB's estimates were off by up to 7×, yet no forced order beat its plan.
-     Join rows: at most 3,588 with filters on, up to 233 M without.};
+  % The card fits its two lines, and sits as low as the card of the previous slide.
+  \node[plain, anchor=south west, fill=tint, rounded corners=3pt, inner xsep=0.3cm, inner ysep=0.12cm,
+    font=\small, text width=13.8cm, align=left] at (0,-0.3)
+    {DuckDB's estimates were off by up to 7×, yet no forced order beat its plan.\\
+     The joins produced at most 3,588 rows with filters on, and up to 233 M without.};
 \end{canvas}
 \end{frame}
 
@@ -647,8 +652,9 @@
     \fill[muted] (1.05,\y-0.15) rectangle ({1.05 + 0.025*\val},\y+0.15);
     \node[plain, anchor=west, font=\small\bfseries] at ({1.15 + 0.025*\val},\y) {\val};
   }
-  \node[plain, anchor=base west, font=\small\bfseries] at (9.1,1.9) {2025 VLDB Test of Time Award};
-  \node[plain, anchor=north west, font=\scriptsize, text width=5.1cm, align=left] at (9.1,1.6)
+  % the award, centered vertically in the card
+  \node[plain, anchor=base west, font=\small\bfseries] at (9.1,1.57) {2025 VLDB Test of Time Award};
+  \node[plain, anchor=north west, font=\scriptsize, text width=5.1cm, align=left] at (9.1,1.27)
     {“that has had the most influence since its publication”};
 \end{canvas}
 \end{frame}
@@ -707,7 +713,7 @@
   \draw[context, line width=0.8pt] (7.72,4.4) -- (7.72,2.1);
   \foreach \y/\yr/\nm/\tx in {4.3/2024/POLAR/adaptive join ordering at run time,
       3.15/2024/Predicate Transfer/filter tables before joining,
-      2.0/2025/Robust Predicate Transfer/{DuckDB 0.9.2, worst JOB query: {\color{ink}\bfseries 371× → 1.6×}}} {
+      2.0/2025/Robust Predicate Transfer/{DuckDB 0.9.2, worst JOB query {\color{ink}\bfseries 371× → 1.6×}}} {
     \fill[ink] (7.72,\y+0.1) circle (0.09);
     \node[plain, anchor=base west, font=\small, text=muted] at (8.05,\y) {\yr};
     \node[plain, anchor=base west, font=\small\bfseries] at (9.05,\y) {\nm};
@@ -715,7 +721,7 @@
   }
   % systems and products
   \node[plain, anchor=base west, font=\scriptsize] at (0,0.45)
-    {\textbf{Systems:} beyond benchmark suites, we found no product change we can attribute to the paper.};
+    {Beyond benchmark suites, we found no product change that we can attribute to the paper.};
 \end{canvas}
 \end{frame}
 
