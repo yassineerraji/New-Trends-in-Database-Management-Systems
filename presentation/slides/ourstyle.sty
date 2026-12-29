@@ -130,9 +130,10 @@
     \fi
     \node[plain, anchor=north west, font=\small, text=muted] at ([yshift=-0.35cm]question.south west) {\thespeaker};
     \if\relax\detokenize{#8}\relax\else
-      \fill[tint] (0.8,0.5) rectangle (15.2,1.95);
-      \node[plain, anchor=base west, font=\scriptsize\bfseries, text=muted] at (1.1,1.62) {#7};
-      \node[plain, anchor=north west, font=\small, text width=13.8cm, align=left] at (1.1,1.42) {#8};
+      % The recap card fits its text, with 0.3 cm of padding on every side.
+      \node[plain, anchor=south west, fill=tint, rounded corners=3pt, inner xsep=0.3cm, inner ysep=0.3cm,
+        font=\small, text width=13.8cm, align=left] at (0.8,0.5)
+        {{\scriptsize\bfseries\color{muted}#7}\\[1pt]#8};
     \fi
     \node[plain, anchor=east, font=\tiny, text=muted] at (15.2,0.25) {\insertframenumber};
   \end{scope}
