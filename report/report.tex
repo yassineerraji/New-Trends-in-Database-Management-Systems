@@ -98,7 +98,7 @@
 \noindent\textsc{Ask a database} how many French movies by directors born in Paris are tagged ‘\mbox{murder}’.
 It can compute the answer in many ways, and they do not cost the same.
 On a small database we built, the plan a textbook optimizer chooses produces almost ten times more intermediate rows than the best plan.
-Both return the same two movies.
+Both count the same two movies.
 Why can two plans for the same query differ so much?
 This is the question behind the paper we studied, and Leis et al.\ (PVLDB 2015) answered it with measurements.\footnote{Section, figure and page numbers without a year refer to this 2015 paper.}
 The optimizer's size estimates are often far off, and these errors usually explain the slow plans.
@@ -226,7 +226,7 @@ Do bad estimates cause slow plans?
   & With the best estimates (DBMS A), 78\% of the queries run less than 2× slower than with true sizes, against 53\% with the worst (DBMS B). Once PostgreSQL avoids non-indexed nested-loop joins and resizes its hash tables, fewer than 4\% are more than 2× slower. With foreign-key indexes, 40\% are at least 2× slower.
   & 2015, p.~209--210 \\
 Do the cost model and plan space matter as much?
-  & With true sizes, better cost models give plans 41\% (tuned) and 34\% (trivial) faster than PostgreSQL's default, an effect “dwarfed” by that of the estimates. With PostgreSQL's estimates, exhaustive search finds plans at 1.42× the optimal cost in the median query and 35.3× in the worst.
+  & With true sizes, better cost models give plans 41\% (tuned) and 34\% (trivial) faster than PostgreSQL's default, an effect “dwarfed” by that of the estimates. With PostgreSQL's estimates and indexes on primary and foreign keys, exhaustive search finds plans at 1.42× the optimal cost in the median query and 35.3× in the worst.
   & 2015, p.~212, and 2018, Table 4 \\
 \bottomrule
 \end{tabularx}
@@ -246,7 +246,7 @@ On disk, the 2018 journal version finds that estimates still come first, but tha
 The workload is one data set and 113 select-project-join queries.
 The plan-space study relies on model costs instead of runtimes, and its 2015 values were wrong and had to be corrected in 2018, although the conclusions held.
 Finally, the three components interact and errors can cancel out, so their effects never separate perfectly.
-Our verdict is that the direction of the result is solid, and that its size belongs to the setting.
+So we trust the main result more than its exact numbers.
 
 % ================================================================ bonus
 \newpage
@@ -262,7 +262,7 @@ Every plan ran with these filters on, the default, and off.
 
 Our example, scaled up 200 times (10 million movie\_keyword rows), reproduces the trap exactly.
 DuckDB estimates 199 Paris-directed French movies against 4,000 in truth, the same factor of 20, and it picks T4.
-But T4 barely costs anything.
+But choosing T4 costs little.
 With the filters off it is 1.16 times slower than T1 (20.2 against 17.4\,ms), although it produces 9.6 times more join rows.
 With the filters on, all five trees run in 14.5 to 15.3\,ms.
 Every tree must scan the 10 million movie\_keyword rows, and without the filters each of them also probes a hash table.
@@ -384,7 +384,7 @@ Because the optimizer trusts size estimates that real data break, increasingly s
 The cost model and the plan space matter too, but less.
 The paper became influential because it put numbers on a problem practitioners already knew, and gave everyone a benchmark to measure progress.
 Ten years later, estimating join sizes is still hard.
-Two directors born in Paris were enough to mislead a textbook optimizer and DuckDB alike.
+One hidden correlation misled a textbook optimizer and DuckDB alike.
 In our test, the mistake cost DuckDB little.
 \joinmark
 
